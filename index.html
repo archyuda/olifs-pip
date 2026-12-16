@@ -80,7 +80,6 @@
 
     /* Night Mode overrides for utility elements */
     body.night-mode #toolbar,
-    body.night-mode #infoBanner,
     body.night-mode #leftPane,
     body.night-mode #leftHeaderScroll,
     body.night-mode #rightPane,
@@ -90,19 +89,49 @@
       color: var(--text-primary);
     }
 
-    body.night-mode #infoBanner {
-      background-color: rgba(30, 58, 138, 0.28);
-      border-color: rgba(59, 130, 246, 0.35);
-      color: #bfdbfe;
-    }
-
     body.night-mode .table-row-item:hover {
       background-color: rgba(30, 41, 59, 0.75);
     }
 
     body.night-mode .section-header-row {
       background-color: rgba(30, 41, 59, 0.92);
+      color: #f8fafc;
+    }
+
+    body.night-mode .table-row-item {
+      color: #f1f5f9;
+      border-color: #1e293b;
+    }
+
+    body.night-mode #leftTableHeaderRow {
+      color: #cbd5e1;
+    }
+
+    body.night-mode #toolbar button,
+    body.night-mode #toolbar label {
       color: #e2e8f0;
+    }
+
+    body.night-mode #toolbar .bg-slate-50,
+    body.night-mode #toolbar .bg-slate-100 {
+      background-color: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+
+    body.night-mode #toolbar .bg-white {
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    body.night-mode .text-slate-800,
+    body.night-mode .text-slate-700 {
+      color: #f1f5f9;
+    }
+
+    body.night-mode .text-slate-600,
+    body.night-mode .text-slate-500 {
+      color: #cbd5e1;
     }
 
     body.night-mode input[type="date"],
@@ -111,7 +140,7 @@
     body.night-mode select {
       background-color: #020617;
       border-color: #334155;
-      color: #f1f5f9;
+      color: #f8fafc;
     }
 
     /* Split Resizer */
@@ -189,6 +218,12 @@
     .table-row-item.drag-over-bottom {
       border-bottom: 2px solid #4f46e5 !important;
     }
+    .table-row-item.drag-over-inside,
+    .section-header-row.drag-over-inside {
+      background-color: rgba(79, 70, 229, 0.18) !important;
+      outline: 2px dashed #6366f1;
+      outline-offset: -2px;
+    }
 
     /* Floating Popovers isolated above everything */
     .floating-popover {
@@ -214,89 +249,86 @@
 </head>
 <body>
   <!-- TOP HEADER BAR -->
-  <header class="bg-[#0b1120] text-slate-100 border-b border-slate-800 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-50 shrink-0">
+  <header class="bg-[#0b1120] text-slate-100 border-b border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2 z-50 shrink-0 overflow-x-auto no-scrollbar">
     <!-- Left Brand & Cloud Status -->
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shadow-sm shrink-0">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div class="flex items-center gap-2 min-w-0 shrink-0">
+      <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h10M4 18h6" />
         </svg>
       </div>
       <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-sm sm:text-[15px] font-bold tracking-tight text-white truncate">OLIFS Project Implementation Plan</h1>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/35">2026 – 2033 Master Schedule</span>
-          <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35" title="Status Koneksi Firebase Cloud">
-            <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <div class="flex items-center gap-1.5">
+          <h1 class="text-[13px] font-bold tracking-tight text-white whitespace-nowrap">OLIFS Project Implementation Plan</h1>
+          <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35 whitespace-nowrap" title="Status Koneksi Firebase Cloud">
+            <span id="cloudStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="cloudStatusText">Menghubungkan Cloud...</span>
           </span>
         </div>
-        <p class="text-[11px] text-slate-400 truncate">Interactive Gantt Chart, Auto-Cascading Engine &amp; Budget Cashflow (Rp ↔ USD)</p>
+        <p class="text-[10px] text-slate-400 truncate hidden xl:block">Interactive Gantt Chart, Auto-Cascading Engine &amp; Budget Cashflow (Rp ↔ USD)</p>
       </div>
     </div>
 
-    <!-- Right Header Controls -->
-    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+    <!-- Right Header Controls (Compact Single-Line) -->
+    <div class="flex items-center gap-1 text-[11px] shrink-0">
       <!-- Night / Light Mode -->
-      <button id="themeToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium flex items-center gap-1.5 transition">
+      <button id="themeToggleBtn" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium flex items-center gap-1 whitespace-nowrap transition">
         <span id="themeIcon">🌙</span>
         <span id="themeLabel">Night</span>
       </button>
 
       <!-- Editor Lock / Unlock -->
-      <button id="editorLockBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-semibold flex items-center gap-1.5 transition">
+      <button id="editorLockBtn" type="button" class="px-2 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-semibold flex items-center gap-1 whitespace-nowrap transition">
         <span id="lockStateIcon">🔒</span>
         <span id="lockStateText">Editor Terkunci</span>
       </button>
 
       <!-- PIN Settings -->
-      <button id="pinSettingsBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold transition">
+      <button id="pinSettingsBtn" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold whitespace-nowrap transition">
         PIN
       </button>
 
-      <!-- Scenario Selector + Save As + Load + Delete -->
-      <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg overflow-hidden">
-        <span class="pl-2.5 pr-1 text-slate-400 text-[11px]">Skenario:</span>
-        <select id="scenarioSelect" class="bg-slate-900 text-white font-semibold text-xs py-1.5 pr-1.5 outline-none cursor-pointer"></select>
-        <button id="loadScenarioBtn" type="button" title="Muat Ulang Skenario Terpilih (Lokal / Cloud)" class="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold border-l border-slate-700 transition">
+      <!-- Scenario Selector + Save As + Duplicate + Load + Delete -->
+      <div class="flex items-center bg-slate-900 border border-slate-700 rounded-md overflow-hidden whitespace-nowrap">
+        <span class="pl-2 pr-1 text-slate-400 text-[10px]">Skenario:</span>
+        <select id="scenarioSelect" class="bg-slate-900 text-white font-semibold text-[11px] py-1 pr-1 outline-none cursor-pointer max-w-[115px]"></select>
+        <button id="loadScenarioBtn" type="button" title="Muat Ulang Skenario Terpilih (Lokal / Cloud)" class="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold border-l border-slate-700 transition">
           ↻ Load
         </button>
-        <button id="saveScenarioAsBtn" type="button" class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold flex items-center gap-1 transition">
+        <button id="duplicateScenarioBtn" type="button" title="Duplikat Skenario Aktif" class="editor-only px-1.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold border-l border-slate-700 transition">
+          ⧉ Duplikat
+        </button>
+        <button id="saveScenarioAsBtn" type="button" class="px-2 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold flex items-center gap-1 transition">
           <span>💾 Save As</span>
         </button>
-        <button id="deleteScenarioBtn" type="button" title="Hapus Skenario Terpilih" class="editor-only px-2 py-1.5 bg-rose-600/25 hover:bg-rose-600/45 text-rose-300 font-semibold border-l border-slate-700 transition">
+        <button id="deleteScenarioBtn" type="button" title="Hapus Skenario Terpilih" class="editor-only px-1.5 py-1 bg-rose-600/25 hover:bg-rose-600/45 text-rose-300 font-semibold border-l border-slate-700 transition">
           🗑
         </button>
       </div>
 
-      <!-- Simulate Delay (+20 HK) -->
-      <button id="simDelayBtn" type="button" class="editor-only px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-semibold transition">
-        ⚡ Simulasi Delay (+20 HK)
-      </button>
-
       <!-- Simpan JSON -->
-      <button id="exportJsonBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition">
+      <button id="exportJsonBtn" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium whitespace-nowrap transition">
         ⬇ Simpan JSON
       </button>
 
       <!-- Muat JSON -->
-      <label class="editor-only px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium cursor-pointer transition">
+      <label class="editor-only px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium cursor-pointer whitespace-nowrap transition">
         ⬆ Muat JSON
         <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
       </label>
 
       <!-- Export CSV -->
-      <button id="exportCsvBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-semibold transition">
+      <button id="exportCsvBtn" type="button" class="px-2 py-1 rounded-md bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-semibold whitespace-nowrap transition">
         📊 Export CSV
       </button>
 
       <!-- Export PDF -->
-      <button id="exportPdfBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 font-semibold transition">
+      <button id="exportPdfBtn" type="button" class="px-2 py-1 rounded-md bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 font-semibold whitespace-nowrap transition">
         📄 Export PDF
       </button>
 
       <!-- Undo -->
-      <button id="undoBtn" type="button" title="Undo Perubahan Terakhir" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold transition">
+      <button id="undoBtn" type="button" title="Undo Perubahan Terakhir" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold whitespace-nowrap transition">
         ↺
       </button>
     </div>
@@ -379,6 +411,10 @@
           <button type="button" data-zoom="month" class="zoom-btn px-2.5 py-0.5 rounded-md font-semibold bg-white text-indigo-600 shadow-2xs">Month</button>
           <button type="button" data-zoom="day" class="zoom-btn px-2.5 py-0.5 rounded-md font-medium text-slate-600">Week/Day</button>
         </div>
+
+        <button id="jumpTodayBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-indigo-700 border border-slate-200 font-semibold transition" title="Gulir timeline ke tanggal hari ini">
+          Hari Ini →
+        </button>
       </div>
 
       <!-- KPI Pills + Rekap Cashflow -->
@@ -394,15 +430,6 @@
         </button>
       </div>
     </div>
-  </div>
-
-  <!-- INFO BANNER -->
-  <div id="infoBanner" class="bg-indigo-50/90 border-b border-indigo-100 px-4 py-1.5 text-xs text-indigo-900 flex items-center justify-between gap-2 shrink-0">
-    <div class="flex items-center gap-2 truncate">
-      <span class="w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-bold inline-flex items-center justify-center shrink-0">i</span>
-      <span class="truncate"><strong>Kalkulator 2-Arah &amp; Cashflow Anggaran:</strong> Ubah <strong>Hari Kerja (HK)</strong> atau <strong>Tanggal</strong> di tabel kiri, geser batas tengah tabel ↔ Gantt, dan klik <strong>Rekap Cashflow</strong> untuk melihat distribusi anggaran per Component &amp; Total!</span>
-    </div>
-    <button id="jumpTodayBtn" type="button" class="text-indigo-700 hover:underline font-semibold shrink-0">Hari Ini →</button>
   </div>
 
   <!-- MAIN WORKSPACE (LEFT TABLE + RESIZER + RIGHT GANTT) -->
@@ -1024,6 +1051,7 @@
         zoomLevel: "month",
         viewMode: "split",
         currencyMode: "IDR",
+        clipboardTaskSubtree: null,
         searchQuery: "",
         sectionFilter: "ALL",
         picFilter: "ALL",
@@ -1073,6 +1101,7 @@
               }))
             : [],
           hidden: Boolean(t.hidden),
+          collapsed: Boolean(t.collapsed),
           notes: String(t.notes || "")
         };
       }
@@ -2329,6 +2358,105 @@
         showToast(`Aktivitas "${rootTask.id}" berhasil diduplikat.`, "success");
       }
 
+      function copyTaskSubtreeToClipboard(taskId) {
+        if (!checkEditable()) return;
+        const sc = getActiveScenario();
+        const rootTask = sc.tasks.find((t) => t.id === taskId);
+        if (!rootTask) return;
+        const descendants = getTaskDescendants(taskId, sc.tasks);
+        state.clipboardTaskSubtree = cloneDeep([rootTask, ...descendants]);
+        renderAll();
+        showToast(`"${rootTask.id}" (${state.clipboardTaskSubtree.length} item) disalin. Klik tombol 📥 Paste pada target tujuan.`, "success");
+      }
+
+      function pasteTaskSubtreeIntoTarget(targetTaskId = null, targetSectionId = null) {
+        if (!checkEditable()) return;
+        if (!Array.isArray(state.clipboardTaskSubtree) || state.clipboardTaskSubtree.length === 0) {
+          showToast("Clipboard kosong. Klik 📋 Copy pada aktivitas terlebih dahulu.", "error");
+          return;
+        }
+        const sc = getActiveScenario();
+        const targetParent = targetTaskId ? sc.tasks.find((t) => t.id === targetTaskId) : null;
+        const resolvedSectionId = targetParent ? targetParent.sectionId : targetSectionId || sc.sections[0].id;
+
+        recordUndo();
+        const existingIds = new Set(sc.tasks.map((t) => t.id));
+        const idMap = new Map();
+        state.clipboardTaskSubtree.forEach((t) => {
+          let c = 1;
+          let candidate = `${t.id}-P${c}`;
+          while (existingIds.has(candidate)) {
+            c += 1;
+            candidate = `${t.id}-P${c}`;
+          }
+          existingIds.add(candidate);
+          idMap.set(t.id, candidate);
+        });
+
+        const pastedSlice = state.clipboardTaskSubtree.map((t, i) => {
+          const copy = cloneDeep(t);
+          copy.id = idMap.get(t.id);
+          copy.sectionId = resolvedSectionId;
+          if (i === 0) {
+            copy.parentId = targetParent ? targetParent.id : undefined;
+          } else if (copy.parentId && idMap.has(copy.parentId)) {
+            copy.parentId = idMap.get(copy.parentId);
+          }
+          copy.deps = (copy.deps || []).map((d) => ({
+            id: idMap.has(d.id) ? idMap.get(d.id) : d.id,
+            type: d.type,
+            lag: d.lag
+          }));
+          return copy;
+        });
+
+        if (targetParent) {
+          targetParent.collapsed = false;
+          const pIdx = sc.tasks.findIndex((t) => t.id === targetParent.id);
+          const descCount = getTaskDescendants(targetParent.id, sc.tasks).length;
+          sc.tasks.splice(pIdx + 1 + descCount, 0, ...pastedSlice);
+        } else {
+          let lastSecIdx = -1;
+          sc.tasks.forEach((t, idx) => {
+            if (t.sectionId === resolvedSectionId) lastSecIdx = idx;
+          });
+          if (lastSecIdx >= 0) {
+            sc.tasks.splice(lastSecIdx + 1, 0, ...pastedSlice);
+          } else {
+            sc.tasks.push(...pastedSlice);
+          }
+        }
+
+        recalculateSchedule(state.autoCascade);
+        renderAll();
+        scheduleCloudSave();
+        showToast(
+          targetParent
+            ? `Berhasil paste ${pastedSlice.length} item ke dalam "${targetParent.id}".`
+            : `Berhasil paste ${pastedSlice.length} item ke Master Activity.`,
+          "success"
+        );
+      }
+
+      function duplicateActiveScenario() {
+        if (!checkEditable()) return;
+        const baseName = state.activeScenario;
+        let counter = 1;
+        let candidateName = `${baseName} (Copy)`;
+        while (state.scenarios[candidateName]) {
+          counter += 1;
+          candidateName = `${baseName} (Copy ${counter})`;
+        }
+        state.scenarios[candidateName] = cloneDeep(getActiveScenario());
+        state.activeScenario = candidateName;
+        renderAll();
+        scheduleCloudSave();
+        if (window.__OLIFS_FIREBASE__) {
+          window.__OLIFS_FIREBASE__.subscribeScenario(candidateName);
+        }
+        showToast(`Skenario diduplikat menjadi "${candidateName}".`, "success");
+      }
+
       function deleteTaskSubtree(taskId) {
         if (!checkEditable()) return;
         const sc = getActiveScenario();
@@ -2559,6 +2687,18 @@
         return depth;
       }
 
+      function hasCollapsedAncestor(task, map) {
+        let cur = task;
+        const seen = new Set([task.id]);
+        while (cur && cur.parentId && map.has(cur.parentId) && !seen.has(cur.parentId)) {
+          seen.add(cur.parentId);
+          const parent = map.get(cur.parentId);
+          if (parent && parent.collapsed) return true;
+          cur = parent;
+        }
+        return false;
+      }
+
       function buildOrderedRows() {
         const sc = getActiveScenario();
         const q = state.searchQuery.trim().toLowerCase();
@@ -2570,6 +2710,7 @@
 
           const secTasks = sc.tasks.filter((t) => t.sectionId === sec.id && !t.hidden);
           const filtered = secTasks.filter((t) => {
+            if (!q && hasCollapsedAncestor(t, taskMap)) return false;
             if (state.picFilter !== "ALL" && t.pic !== state.picFilter) return false;
             if (state.categoryFilter !== "ALL" && t.categoryId !== state.categoryFilter) return false;
             if (q && !t.id.toLowerCase().includes(q) && !t.name.toLowerCase().includes(q) && !t.pic.toLowerCase().includes(q)) {
@@ -2753,11 +2894,11 @@
         const lockIcon = document.getElementById("lockStateIcon");
         const lockText = document.getElementById("lockStateText");
         if (state.editorLocked) {
-          lockBtn.className = "px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-semibold flex items-center gap-1.5 transition";
+          lockBtn.className = "px-2 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-semibold flex items-center gap-1 whitespace-nowrap transition";
           lockIcon.textContent = "🔒";
           lockText.textContent = "Editor Terkunci";
         } else {
-          lockBtn.className = "px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-300 font-semibold flex items-center gap-1.5 transition";
+          lockBtn.className = "px-2 py-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-300 font-semibold flex items-center gap-1 whitespace-nowrap transition";
           lockIcon.textContent = "🔓";
           lockText.textContent = "Editor Aktif (Lock)";
         }
@@ -2882,19 +3023,20 @@
           ${vc.budget ? `<div class="w-[116px] shrink-0 px-2 text-right text-emerald-700">ANGGARAN (${state.currencyMode})</div>` : ""}
           ${vc.pic ? `<div class="w-[125px] shrink-0 px-2">UNIT / PIC</div>` : ""}
           ${vc.deps ? `<div class="w-[88px] shrink-0 px-1.5">PRED.</div>` : ""}
-          <div class="w-[124px] shrink-0 px-1.5 text-center">AKSI</div>
+          <div class="w-[162px] shrink-0 px-1.5 text-center">AKSI</div>
         `;
 
         const rows = buildOrderedRows();
         const tableBody = document.getElementById("leftTableBody");
         const tableHtmlParts = [];
+        const hasClipboard = Array.isArray(state.clipboardTaskSubtree) && state.clipboardTaskSubtree.length > 0;
 
         rows.forEach((r) => {
           if (r.rowType === "section") {
             const sec = r.section;
             const dateRangeLabel = r.secStart !== "-" ? `${formatShortID(r.secStart)} – ${formatShortID(r.secEnd)}` : "Kosong";
             tableHtmlParts.push(`
-              <div style="height:${ROW_HEIGHT}px" class="section-header-row flex items-center justify-between px-2.5 bg-slate-100/90 border-b border-slate-200 text-xs font-bold text-slate-800 select-none">
+              <div style="height:${ROW_HEIGHT}px" data-drop-sec-id="${escapeHtml(sec.id)}" class="section-header-row flex items-center justify-between px-2.5 bg-slate-100/90 border-b border-slate-200 text-xs font-bold text-slate-800 select-none">
                 <button type="button" data-toggle-sec="${escapeHtml(sec.id)}" class="flex items-center gap-1.5 min-w-0 text-left hover:text-indigo-600">
                   <span class="text-[10px] w-3.5 text-slate-500">${sec.collapsed ? "▶" : "▼"}</span>
                   <span class="truncate">${escapeHtml(sec.code)} ${escapeHtml(sec.title)}</span>
@@ -2902,6 +3044,11 @@
                 <div class="flex items-center gap-1.5 shrink-0 ml-2">
                   <span class="hidden sm:inline font-mono text-[11px] font-normal text-slate-500">${dateRangeLabel}</span>
                   <span class="font-mono text-[11px] text-emerald-700 dark:text-emerald-400">${formatCurrencyShort(r.secBudget)}</span>
+                  ${
+                    hasClipboard
+                      ? `<button type="button" data-paste-sec="${escapeHtml(sec.id)}" class="px-1.5 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-bold" title="Paste Aktivitas ke Master Activity ini">📥 Paste</button>`
+                      : ""
+                  }
                   <button type="button" data-edit-sec="${escapeHtml(sec.id)}" class="px-1.5 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px]" title="Edit Judul Master Activity">✎</button>
                   <button type="button" data-add-sec-task="${escapeHtml(sec.id)}" class="px-1.5 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-700 text-[10px] font-bold" title="Tambah Aktivitas di Master Activity ini">+ Sub</button>
                   <button type="button" data-dup-sec="${escapeHtml(sec.id)}" class="px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px]" title="Duplikat Master Activity">⧉</button>
@@ -2916,6 +3063,9 @@
             const isParent = r.hasChildren;
             const indentPx = r.depth * 16;
             const predSummary = (t.deps || []).map((d) => `${d.id}${d.type}${d.lag ? (d.lag > 0 ? "+" + d.lag : d.lag) : ""}`).join(", ");
+            const breakdownToggleHtml = isParent
+              ? `<button type="button" data-toggle-task="${escapeHtml(t.id)}" class="w-4 h-4 rounded bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900/60 dark:hover:bg-indigo-800 text-indigo-700 dark:text-indigo-200 text-[9px] font-bold inline-flex items-center justify-center shrink-0" title="${t.collapsed ? "Breakdown List (Tampilkan Turunan)" : "Unbreakdown List (Sembunyikan Turunan)"}">${t.collapsed ? "▶" : "▼"}</button>`
+              : "";
 
             tableHtmlParts.push(`
               <div style="height:${ROW_HEIGHT}px" data-row-task-id="${escapeHtml(t.id)}" draggable="${!state.editorLocked}" class="table-row-item flex items-center border-b border-slate-100 dark:border-slate-800/80 text-xs hover:bg-slate-50 transition ${isParent ? "font-semibold bg-slate-50/60 dark:bg-slate-800/30" : ""}">
@@ -2924,6 +3074,7 @@
                 ${
                   vc.name
                     ? `<div class="min-w-[220px] flex-1 px-2 flex items-center gap-1.5 min-w-0" style="padding-left:${8 + indentPx}px">
+                        ${breakdownToggleHtml}
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${escapeHtml(cat.color)}"></span>
                         <span class="truncate cursor-pointer hover:text-indigo-600" data-edit-task="${escapeHtml(t.id)}" title="${escapeHtml(t.name)}">${escapeHtml(t.name)}</span>
                       </div>`
@@ -2971,8 +3122,14 @@
                 }
                 ${vc.pic ? `<div class="w-[125px] shrink-0 px-2 text-[11px] text-slate-500 truncate" title="${escapeHtml(t.pic)}">${escapeHtml(t.pic)}</div>` : ""}
                 ${vc.deps ? `<div class="w-[88px] shrink-0 px-1.5 font-mono text-[10px] text-slate-500 truncate" title="${escapeHtml(predSummary)}">${escapeHtml(predSummary || "-")}</div>` : ""}
-                <div class="w-[124px] shrink-0 px-1 flex items-center justify-center gap-1">
+                <div class="w-[162px] shrink-0 px-1 flex items-center justify-center gap-0.5">
                   <button type="button" data-add-sub="${escapeHtml(t.id)}" class="px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-bold" title="Tambah Sub-Aktivitas">+Sub</button>
+                  <button type="button" data-copy-task="${escapeHtml(t.id)}" class="px-1 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px]" title="Copy Aktivitas beserta Turunannya">📋</button>
+                  ${
+                    hasClipboard
+                      ? `<button type="button" data-paste-task="${escapeHtml(t.id)}" class="px-1 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[11px]" title="Paste ke dalam Aktivitas ini">📥</button>`
+                      : ""
+                  }
                   <button type="button" data-dup-task="${escapeHtml(t.id)}" class="px-1 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px]" title="Duplikat Aktivitas">⧉</button>
                   <button type="button" data-edit-task="${escapeHtml(t.id)}" class="px-1 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px]" title="Edit Detail & Anggaran">✎</button>
                   <button type="button" data-hide-task="${escapeHtml(t.id)}" class="px-1 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 text-[10px]" title="Sembunyikan">👁</button>
@@ -3007,15 +3164,36 @@
         tableBody.querySelectorAll("[data-del-sec]").forEach((btn) => {
           btn.onclick = () => deleteSection(btn.dataset.delSec);
         });
-
+        tableBody.querySelectorAll("[data-toggle-task]").forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const task = sc.tasks.find((t) => t.id === btn.dataset.toggleTask);
+            if (task) {
+              task.collapsed = !task.collapsed;
+              renderAll();
+            }
+          };
+        });
         tableBody.querySelectorAll("[data-add-sub]").forEach((btn) => {
           btn.onclick = () => {
-            const pTask = sc.tasks.find((t) => t.id === btn.dataset.addSub);
-            if (pTask) openTaskModal(null, pTask.sectionId, pTask);
+            const parent = sc.tasks.find((t) => t.id === btn.dataset.addSub);
+            if (parent) {
+              parent.collapsed = false;
+              openTaskModal(null, parent.sectionId, parent);
+            }
           };
         });
         tableBody.querySelectorAll("[data-dup-task]").forEach((btn) => {
           btn.onclick = () => duplicateTaskSubtree(btn.dataset.dupTask);
+        });
+        tableBody.querySelectorAll("[data-copy-task]").forEach((btn) => {
+          btn.onclick = () => copyTaskSubtreeToClipboard(btn.dataset.copyTask);
+        });
+        tableBody.querySelectorAll("[data-paste-task]").forEach((btn) => {
+          btn.onclick = () => pasteTaskSubtreeIntoTarget(btn.dataset.pasteTask, null);
+        });
+        tableBody.querySelectorAll("[data-paste-sec]").forEach((btn) => {
+          btn.onclick = () => pasteTaskSubtreeIntoTarget(null, btn.dataset.pasteSec);
         });
         tableBody.querySelectorAll("[data-edit-task]").forEach((btn) => {
           btn.onclick = () => openTaskModal(btn.dataset.editTask);
@@ -3023,13 +3201,126 @@
         tableBody.querySelectorAll("[data-hide-task]").forEach((btn) => {
           btn.onclick = () => {
             if (!checkEditable()) return;
-            const t = sc.tasks.find((x) => x.id === btn.dataset.hideTask);
-            if (t) {
-              recordUndo();
-              t.hidden = true;
-              renderAll();
-              scheduleCloudSave();
-              showToast(`Aktivitas ${t.id} disembunyikan.`);
+            const task = sc.tasks.find((t) => t.id === btn.dataset.hideTask);
+            if (!task) return;
+            recordUndo();
+            task.hidden = true;
+            renderAll();
+            scheduleCloudSave();
+            showToast(`Aktivitas "${task.id}" disembunyikan.`);
+          };
+        });
+
+        // Drag-and-Drop Row Reorder & Nesting into Parent / Section
+        let draggedTaskId = null;
+        tableBody.querySelectorAll(".section-header-row").forEach((secEl) => {
+          secEl.ondragover = (e) => {
+            if (!draggedTaskId) return;
+            e.preventDefault();
+            secEl.classList.add("drag-over-inside");
+          };
+          secEl.ondragleave = () => {
+            secEl.classList.remove("drag-over-inside");
+          };
+          secEl.ondrop = (e) => {
+            e.preventDefault();
+            secEl.classList.remove("drag-over-inside");
+            const targetSecId = secEl.dataset.dropSecId;
+            if (!draggedTaskId || !targetSecId) return;
+
+            const descIds = new Set(getTaskDescendants(draggedTaskId, sc.tasks).map((d) => d.id));
+            recordUndo();
+            const fromIdx = sc.tasks.findIndex((t) => t.id === draggedTaskId);
+            if (fromIdx === -1) return;
+            const movedSlice = sc.tasks.splice(fromIdx, 1 + descIds.size);
+            movedSlice[0].parentId = undefined;
+            movedSlice.forEach((item) => (item.sectionId = targetSecId));
+
+            let lastSecIdx = -1;
+            sc.tasks.forEach((t, idx) => {
+              if (t.sectionId === targetSecId) lastSecIdx = idx;
+            });
+            sc.tasks.splice(lastSecIdx >= 0 ? lastSecIdx + 1 : sc.tasks.length, 0, ...movedSlice);
+            draggedTaskId = null;
+            recalculateSchedule(state.autoCascade);
+            renderAll();
+            scheduleCloudSave();
+            showToast("Aktivitas beserta turunannya dipindahkan ke Master Activity.", "success");
+          };
+        });
+
+        tableBody.querySelectorAll(".table-row-item").forEach((rowEl) => {
+          rowEl.ondragstart = (e) => {
+            if (state.editorLocked) {
+              e.preventDefault();
+              return;
+            }
+            draggedTaskId = rowEl.dataset.rowTaskId;
+            e.dataTransfer.effectAllowed = "move";
+          };
+          rowEl.ondragover = (e) => {
+            if (!draggedTaskId || draggedTaskId === rowEl.dataset.rowTaskId) return;
+            const descIds = new Set(getTaskDescendants(draggedTaskId, sc.tasks).map((d) => d.id));
+            if (descIds.has(rowEl.dataset.rowTaskId)) return;
+
+            e.preventDefault();
+            const rect = rowEl.getBoundingClientRect();
+            const relY = e.clientY - rect.top;
+            const isTop = relY < rect.height * 0.28;
+            const isBottom = relY > rect.height * 0.72;
+            const isInside = !isTop && !isBottom;
+
+            rowEl.classList.toggle("drag-over-top", isTop);
+            rowEl.classList.toggle("drag-over-bottom", isBottom);
+            rowEl.classList.toggle("drag-over-inside", isInside);
+          };
+          rowEl.ondragleave = () => {
+            rowEl.classList.remove("drag-over-top", "drag-over-bottom", "drag-over-inside");
+          };
+          rowEl.ondrop = (e) => {
+            e.preventDefault();
+            const insertBefore = rowEl.classList.contains("drag-over-top");
+            const nestInside = rowEl.classList.contains("drag-over-inside");
+            rowEl.classList.remove("drag-over-top", "drag-over-bottom", "drag-over-inside");
+            const targetId = rowEl.dataset.rowTaskId;
+            if (!draggedTaskId || draggedTaskId === targetId) return;
+
+            const descIds = new Set(getTaskDescendants(draggedTaskId, sc.tasks).map((d) => d.id));
+            if (descIds.has(targetId)) return;
+
+            recordUndo();
+            const fromIdx = sc.tasks.findIndex((t) => t.id === draggedTaskId);
+            if (fromIdx === -1) return;
+            const subtreeCount = 1 + descIds.size;
+            const movedSlice = sc.tasks.splice(fromIdx, subtreeCount);
+
+            const targetTask = sc.tasks.find((t) => t.id === targetId);
+            if (targetTask && movedSlice[0]) {
+              movedSlice[0].sectionId = targetTask.sectionId;
+              movedSlice.slice(1).forEach((d) => (d.sectionId = targetTask.sectionId));
+              if (nestInside) {
+                movedSlice[0].parentId = targetTask.id;
+                targetTask.collapsed = false;
+              } else {
+                movedSlice[0].parentId = targetTask.parentId;
+              }
+            }
+
+            let toIdx = sc.tasks.findIndex((t) => t.id === targetId);
+            if (toIdx === -1) {
+              toIdx = sc.tasks.length;
+            } else if (!insertBefore) {
+              const targetDescCount = getTaskDescendants(targetId, sc.tasks).length;
+              toIdx += 1 + targetDescCount;
+            }
+
+            sc.tasks.splice(toIdx, 0, ...movedSlice);
+            draggedTaskId = null;
+            recalculateSchedule(state.autoCascade);
+            renderAll();
+            scheduleCloudSave();
+            if (nestInside && targetTask) {
+              showToast(`"${movedSlice[0].id}" beserta turunannya dimasukkan ke dalam "${targetTask.id}".`, "success");
             }
           };
         });
@@ -3037,93 +3328,44 @@
           btn.onclick = () => deleteTaskSubtree(btn.dataset.delTask);
         });
 
-        // Two-way Start Date input (auto-adjusts dependency lag)
-        tableBody.querySelectorAll("input[data-inp-start]").forEach((inp) => {
-          inp.onchange = (e) => {
+        // Inline Start Date, End Date & Working Days edits
+        tableBody.querySelectorAll("[data-inp-start]").forEach((inp) => {
+          inp.onchange = () => {
             if (!checkEditable()) return;
-            const id = inp.getAttribute("data-inp-start");
-            const t = sc.tasks.find((item) => item.id === id);
-            if (t && e.target.value) {
-              recordUndo();
-              t.start = formatISO(snapWorkDay(parseDate(e.target.value)));
-              adjustDependencyLagsForManualStart(t, sc.tasks);
-              recalculateSchedule(state.autoCascade);
-              renderAll();
-              scheduleCloudSave();
-            }
-          };
-        });
-
-        // Two-way End Date input (recalculates Working Days / HK)
-        tableBody.querySelectorAll("input[data-inp-end]").forEach((inp) => {
-          inp.onchange = (e) => {
-            if (!checkEditable()) return;
-            const id = inp.getAttribute("data-inp-end");
-            const t = sc.tasks.find((item) => item.id === id);
-            if (t && e.target.value) {
-              const newEndDt = parseDate(e.target.value);
-              const startDt = parseDate(t.start);
-              if (newEndDt < startDt) {
-                showToast("Tanggal selesai tidak boleh lebih awal dari tanggal mulai.", "error");
-                renderAll();
-                return;
-              }
-              recordUndo();
-              t.days = Math.max(1, calcWorkingDaysBetween(t.start, e.target.value));
-              recalculateSchedule(state.autoCascade);
-              renderAll();
-              scheduleCloudSave();
-            }
-          };
-        });
-
-        // Working Days (HK) inline input
-        tableBody.querySelectorAll("input[data-inp-days]").forEach((inp) => {
-          inp.onchange = (e) => {
-            if (!checkEditable()) return;
-            const id = inp.getAttribute("data-inp-days");
-            const t = sc.tasks.find((item) => item.id === id);
-            if (t) {
-              recordUndo();
-              t.days = Math.max(1, parseInt(e.target.value, 10) || 1);
-              recalculateSchedule(state.autoCascade);
-              renderAll();
-              scheduleCloudSave();
-            }
-          };
-        });
-
-        // Row drag-and-drop reorder
-        let dragSrcTaskId = null;
-        tableBody.querySelectorAll("[data-row-task-id]").forEach((rowEl) => {
-          rowEl.ondragstart = (e) => {
-            if (state.editorLocked) return;
-            dragSrcTaskId = rowEl.dataset.rowTaskId;
-            e.dataTransfer.effectAllowed = "move";
-          };
-          rowEl.ondragover = (e) => {
-            if (!dragSrcTaskId || dragSrcTaskId === rowEl.dataset.rowTaskId) return;
-            e.preventDefault();
-            const rect = rowEl.getBoundingClientRect();
-            rowEl.classList.remove("drag-over-top", "drag-over-bottom");
-            rowEl.classList.add(e.clientY < rect.top + rect.height / 2 ? "drag-over-top" : "drag-over-bottom");
-          };
-          rowEl.ondragleave = () => {
-            rowEl.classList.remove("drag-over-top", "drag-over-bottom");
-          };
-          rowEl.ondrop = (e) => {
-            e.preventDefault();
-            rowEl.classList.remove("drag-over-top", "drag-over-bottom");
-            const targetId = rowEl.dataset.rowTaskId;
-            if (!dragSrcTaskId || dragSrcTaskId === targetId) return;
-            const srcIdx = sc.tasks.findIndex((t) => t.id === dragSrcTaskId);
-            const dstIdx = sc.tasks.findIndex((t) => t.id === targetId);
-            if (srcIdx === -1 || dstIdx === -1) return;
+            const t = sc.tasks.find((x) => x.id === inp.dataset.inpStart);
+            if (!t || !inp.value) return;
             recordUndo();
-            const [moved] = sc.tasks.splice(srcIdx, 1);
-            moved.sectionId = sc.tasks[Math.min(dstIdx, sc.tasks.length - 1)]?.sectionId || moved.sectionId;
-            sc.tasks.splice(dstIdx, 0, moved);
-            dragSrcTaskId = null;
+            t.start = formatISO(snapWorkDay(parseDate(inp.value)));
+            adjustDependencyLagsForManualStart(t, sc.tasks);
+            recalculateSchedule(state.autoCascade);
+            renderAll();
+            scheduleCloudSave();
+          };
+        });
+        tableBody.querySelectorAll("[data-inp-end]").forEach((inp) => {
+          inp.onchange = () => {
+            if (!checkEditable()) return;
+            const t = sc.tasks.find((x) => x.id === inp.dataset.inpEnd);
+            if (!t || !inp.value) return;
+            if (parseDate(inp.value) < parseDate(t.start)) {
+              showToast("Tanggal selesai tidak boleh sebelum tanggal mulai.", "error");
+              renderAll();
+              return;
+            }
+            recordUndo();
+            t.days = Math.max(1, calcWorkingDaysBetween(t.start, inp.value));
+            recalculateSchedule(state.autoCascade);
+            renderAll();
+            scheduleCloudSave();
+          };
+        });
+        tableBody.querySelectorAll("[data-inp-days]").forEach((inp) => {
+          inp.onchange = () => {
+            if (!checkEditable()) return;
+            const t = sc.tasks.find((x) => x.id === inp.dataset.inpDays);
+            if (!t) return;
+            recordUndo();
+            t.days = Math.max(1, parseInt(inp.value, 10) || 1);
             recalculateSchedule(state.autoCascade);
             renderAll();
             scheduleCloudSave();
@@ -3133,425 +3375,397 @@
         // =========================================================================
         // RENDER RIGHT GANTT TIMELINE HEADER, GRID, BARS & DEPENDENCY ARROWS
         // =========================================================================
-        const tl = computeTimelineBounds();
-        const totalWidth = Math.ceil(tl.totalDays * tl.pxPerDay);
+        const bounds = computeTimelineBounds();
+        const totalWidth = Math.ceil(bounds.totalDays * bounds.pxPerDay);
         const totalHeight = Math.max(rows.length * ROW_HEIGHT, 320);
 
-        const ganttHeader = document.getElementById("ganttHeaderCanvas");
         const ganttStage = document.getElementById("ganttStage");
-        const ganttGridBg = document.getElementById("ganttGridBg");
-        const ganttRowsContainer = document.getElementById("ganttRowsContainer");
-        const ganttArrowsSvg = document.getElementById("ganttArrowsSvg");
-
-        ganttHeader.style.width = `${totalWidth}px`;
         ganttStage.style.width = `${totalWidth}px`;
         ganttStage.style.height = `${totalHeight}px`;
 
-        const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+        const headerCanvas = document.getElementById("ganttHeaderCanvas");
+        headerCanvas.style.width = `${totalWidth}px`;
+        const gridBg = document.getElementById("ganttGridBg");
+        gridBg.style.width = `${totalWidth}px`;
+        gridBg.style.height = `${totalHeight}px`;
 
-        if (state.zoomLevel === "day") {
-          // Week / Day zoom: Top row displays Month + Year, bottom row displays Week details
-          const monthHeaderCells = [];
-          const mCur = new Date(tl.startDate.getFullYear(), tl.startDate.getMonth(), 1, 12, 0, 0);
-          let mAltIdx = 0;
-          while (mCur <= tl.endDate) {
-            const yr = mCur.getFullYear();
-            const m = mCur.getMonth();
-            const mStart = new Date(yr, m, 1, 12, 0, 0);
-            const mEnd = new Date(yr, m + 1, 0, 12, 0, 0);
-            const effStart = mStart < tl.startDate ? tl.startDate : mStart;
-            const effEnd = mEnd > tl.endDate ? tl.endDate : mEnd;
-            const spanDays = Math.max(0, diffDays(effStart, effEnd) + 1);
-            const mWidth = Math.round(spanDays * tl.pxPerDay);
-            if (mWidth > 0) {
-              const mBg = mAltIdx % 2 === 0 ? "bg-slate-100/90 dark:bg-slate-800/80" : "bg-indigo-50/70 dark:bg-indigo-950/40";
-              monthHeaderCells.push(
-                `<div style="width:${mWidth}px" class="shrink-0 border-r-2 border-slate-300 dark:border-slate-600 ${mBg} h-[25px] px-2 flex items-center justify-center text-[11px] font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap overflow-hidden">${monthNames[m]} ${yr}</div>`
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+        const topHeaderParts = [];
+        const subHeaderParts = [];
+        const gridLinesParts = [];
+
+        const xForDate = (dt) => diffDays(bounds.startDate, dt) * bounds.pxPerDay;
+
+        if (state.zoomLevel === "quarter") {
+          let colIdx = 0;
+          for (let y = bounds.startDate.getFullYear(); y <= bounds.endDate.getFullYear(); y++) {
+            const yStart = new Date(y, 0, 1, 12, 0, 0);
+            const yEnd = new Date(y, 11, 31, 12, 0, 0);
+            const x1 = Math.max(0, xForDate(yStart));
+            const x2 = Math.min(totalWidth, xForDate(yEnd) + bounds.pxPerDay);
+            topHeaderParts.push(
+              `<div style="left:${x1}px;width:${x2 - x1}px" class="absolute top-0 h-[25px] border-r-2 border-b border-slate-300 dark:border-slate-700 px-2 flex items-center justify-center text-[11px] font-bold text-slate-700 dark:text-slate-200">TA ${y}</div>`
+            );
+            for (let q = 0; q < 4; q++) {
+              const qStart = new Date(y, q * 3, 1, 12, 0, 0);
+              const qEnd = new Date(y, q * 3 + 3, 0, 12, 0, 0);
+              const qx1 = Math.max(0, xForDate(qStart));
+              const qx2 = Math.min(totalWidth, xForDate(qEnd) + bounds.pxPerDay);
+              const w = qx2 - qx1;
+              if (w <= 0) continue;
+              const isYearStart = q === 0;
+              subHeaderParts.push(
+                `<div style="left:${qx1}px;width:${w}px" class="absolute top-[25px] h-[27px] ${isYearStart ? "border-r border-l-2 border-slate-400" : "border-r border-slate-300"} dark:border-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-600 dark:text-slate-300">Q${q + 1}</div>`
               );
-              mAltIdx += 1;
+              const shade = colIdx % 2 === 1 ? "background:rgba(148,163,184,0.06);" : "";
+              const borderStyle = isYearStart
+                ? "border-left:2px solid rgba(100,116,139,0.55);"
+                : "border-left:1px solid rgba(148,163,184,0.35);";
+              gridLinesParts.push(
+                `<div style="left:${qx1}px;width:${w}px;height:${totalHeight}px;${shade}${borderStyle}" class="absolute top-0"></div>`
+              );
+              colIdx += 1;
             }
-            mCur.setMonth(mCur.getMonth() + 1);
+          }
+        } else if (state.zoomLevel === "month") {
+          let colIdx = 0;
+          for (let y = bounds.startDate.getFullYear(); y <= bounds.endDate.getFullYear(); y++) {
+            const yStart = new Date(y, 0, 1, 12, 0, 0);
+            const yEnd = new Date(y, 11, 31, 12, 0, 0);
+            const x1 = Math.max(0, xForDate(yStart));
+            const x2 = Math.min(totalWidth, xForDate(yEnd) + bounds.pxPerDay);
+            topHeaderParts.push(
+              `<div style="left:${x1}px;width:${x2 - x1}px" class="absolute top-0 h-[25px] border-r-2 border-b border-slate-300 dark:border-slate-700 px-2 flex items-center justify-center text-[11px] font-bold text-slate-700 dark:text-slate-200">TA ${y}</div>`
+            );
+            for (let m = 0; m < 12; m++) {
+              const mStart = new Date(y, m, 1, 12, 0, 0);
+              const mEnd = new Date(y, m + 1, 0, 12, 0, 0);
+              const mx1 = Math.max(0, xForDate(mStart));
+              const mx2 = Math.min(totalWidth, xForDate(mEnd) + bounds.pxPerDay);
+              const w = mx2 - mx1;
+              if (w <= 0) continue;
+              const isYearStart = m === 0;
+              const isQuarterStart = m % 3 === 0;
+              subHeaderParts.push(
+                `<div style="left:${mx1}px;width:${w}px" class="absolute top-[25px] h-[27px] border-r border-slate-300 dark:border-slate-700 flex items-center justify-center text-[10px] font-semibold text-slate-600 dark:text-slate-300">${monthNames[m]}</div>`
+              );
+              const shade = colIdx % 2 === 1 ? "background:rgba(148,163,184,0.06);" : "";
+              const borderStyle = isYearStart
+                ? "border-left:2px solid rgba(100,116,139,0.55);"
+                : isQuarterStart
+                ? "border-left:1.5px solid rgba(148,163,184,0.45);"
+                : "border-left:1px solid rgba(148,163,184,0.25);";
+              gridLinesParts.push(
+                `<div style="left:${mx1}px;width:${w}px;height:${totalHeight}px;${shade}${borderStyle}" class="absolute top-0"></div>`
+              );
+              colIdx += 1;
+            }
+          }
+        } else {
+          // Week/Day zoom: Top row = Month & Year, Bottom row = Week (W) headers + Day grid
+          for (let y = bounds.startDate.getFullYear(); y <= bounds.endDate.getFullYear(); y++) {
+            for (let m = 0; m < 12; m++) {
+              const mStart = new Date(y, m, 1, 12, 0, 0);
+              const mEnd = new Date(y, m + 1, 0, 12, 0, 0);
+              if (mEnd < bounds.startDate || mStart > bounds.endDate) continue;
+              const mx1 = Math.max(0, xForDate(mStart));
+              const mx2 = Math.min(totalWidth, xForDate(mEnd) + bounds.pxPerDay);
+              const w = mx2 - mx1;
+              if (w > 0) {
+                topHeaderParts.push(
+                  `<div style="left:${mx1}px;width:${w}px" class="absolute top-0 h-[25px] border-r-2 border-b border-slate-300 dark:border-slate-700 px-2 flex items-center text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate">${monthNames[m]} ${y}</div>`
+                );
+              }
+            }
           }
 
-          const weekHeaderCells = [];
-          const gridCols = [];
-          const curD = new Date(tl.startDate.getFullYear(), tl.startDate.getMonth(), tl.startDate.getDate(), 12, 0, 0);
-          let dayIdx = 0;
           let weekIdx = 0;
-
-          while (dayIdx < tl.totalDays) {
-            const dow = curD.getDay();
+          const curDay = new Date(bounds.startDate.getTime());
+          while (curDay <= bounds.endDate) {
+            const dx = xForDate(curDay);
+            const dw = bounds.pxPerDay;
+            const dow = curDay.getDay();
             const isMonday = dow === 1;
-            const isFirstOfMonth = curD.getDate() === 1;
-            const isWknd = dow === 0 || dow === 6;
-            const w = tl.pxPerDay;
-            const leftPx = Math.round(dayIdx * tl.pxPerDay);
+            const isWeekendDay = dow === 0 || dow === 6;
 
-            if (isMonday || dayIdx === 0) {
-              weekIdx += 1;
-              const daysUntilSun = dow === 0 ? 0 : 7 - dow;
-              const spanDays = Math.min(daysUntilSun + 1, tl.totalDays - dayIdx);
-              const wkEnd = new Date(curD.getTime());
-              wkEnd.setDate(wkEnd.getDate() + Math.max(0, spanDays - 1));
-              const wkLabel =
-                curD.getMonth() === wkEnd.getMonth()
-                  ? `W (${pad2(curD.getDate())}–${pad2(wkEnd.getDate())} ${monthNames[curD.getMonth()]})`
-                  : `W (${pad2(curD.getDate())} ${monthNames[curD.getMonth()]}–${pad2(wkEnd.getDate())} ${monthNames[wkEnd.getMonth()]})`;
-              const wkHdrBg = weekIdx % 2 === 0 ? "bg-white/80 dark:bg-slate-900/60" : "bg-slate-100/80 dark:bg-slate-800/60";
-
-              weekHeaderCells.push(
-                `<div style="left:${leftPx}px; width:${Math.round(w * spanDays)}px" class="absolute top-0 h-[27px] border-l-2 border-slate-300 dark:border-slate-600 ${wkHdrBg} px-1.5 flex items-center text-[10px] font-mono font-semibold text-indigo-700 dark:text-indigo-300 whitespace-nowrap overflow-hidden">${wkLabel}</div>`
+            if (isMonday || diffDays(bounds.startDate, curDay) === 0) {
+              const weekEndDt = new Date(curDay.getTime());
+              const daysToSun = dow === 0 ? 0 : 7 - dow;
+              weekEndDt.setDate(weekEndDt.getDate() + daysToSun);
+              const wx2 = Math.min(totalWidth, xForDate(weekEndDt) + dw);
+              const ww = Math.max(dw, wx2 - dx);
+              const startOfYear = new Date(curDay.getFullYear(), 0, 1, 12, 0, 0);
+              const weekNum = Math.ceil((diffDays(startOfYear, curDay) + startOfYear.getDay() + 1) / 7);
+              subHeaderParts.push(
+                `<div style="left:${dx}px;width:${ww}px" class="absolute top-[25px] h-[27px] border-r-2 border-slate-300 dark:border-slate-700 px-1 flex items-center justify-center text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300 truncate">W${weekNum} (${pad2(curDay.getDate())} ${monthNames[curDay.getMonth()]})</div>`
               );
+              weekIdx += 1;
             }
 
-            const borderClass = isFirstOfMonth
-              ? "border-l-[2.5px] border-slate-400 dark:border-slate-500"
-              : isMonday
-              ? "border-l-2 border-indigo-300 dark:border-indigo-700/80"
-              : "border-l border-slate-200/75 dark:border-slate-800/75";
-            const bgClass = isWknd
-              ? "bg-slate-200/60 dark:bg-slate-800/70"
-              : weekIdx % 2 === 0
-              ? "bg-white/65 dark:bg-slate-900/35"
-              : "bg-sky-50/45 dark:bg-slate-800/30";
-
-            gridCols.push(
-              `<div style="left:${leftPx}px; width:${Math.ceil(w)}px; height:${totalHeight}px" class="absolute top-0 ${borderClass} ${bgClass}"></div>`
+            const shade = isWeekendDay
+              ? "background:rgba(148,163,184,0.16);"
+              : weekIdx % 2 === 1
+              ? "background:rgba(148,163,184,0.04);"
+              : "";
+            const borderStyle = isMonday
+              ? "border-left:2px solid rgba(100,116,139,0.5);"
+              : "border-left:1px solid rgba(148,163,184,0.22);";
+            gridLinesParts.push(
+              `<div style="left:${dx}px;width:${dw}px;height:${totalHeight}px;${shade}${borderStyle}" class="absolute top-0"></div>`
             );
 
-            curD.setDate(curD.getDate() + 1);
-            dayIdx += 1;
+            curDay.setDate(curDay.getDate() + 1);
           }
-
-          ganttHeader.innerHTML = `
-            <div class="flex border-b border-slate-300 dark:border-slate-600">${monthHeaderCells.join("")}</div>
-            <div class="relative h-[27px] overflow-hidden">${weekHeaderCells.join("")}</div>
-          `;
-          ganttGridBg.innerHTML = gridCols.join("");
-        } else if (state.zoomLevel === "quarter") {
-          // Quarter zoom: Top row TA YYYY, bottom row Q1, Q2, Q3, Q4 with distinct alternating shading & borders
-          const yearCells = [];
-          const qCells = [];
-          const gridCols = [];
-          const startYear = tl.startDate.getFullYear();
-          const endYear = tl.endDate.getFullYear();
-          let qColIdx = 0;
-
-          for (let yr = startYear; yr <= endYear; yr++) {
-            const yStart = new Date(yr, 0, 1, 12, 0, 0);
-            const yEnd = new Date(yr, 11, 31, 12, 0, 0);
-            const effYStart = yStart < tl.startDate ? tl.startDate : yStart;
-            const effYEnd = yEnd > tl.endDate ? tl.endDate : yEnd;
-            const yWidth = Math.round((diffDays(effYStart, effYEnd) + 1) * tl.pxPerDay);
-            const yrBg = (yr - startYear) % 2 === 0 ? "bg-slate-100 dark:bg-slate-800/90" : "bg-indigo-50/80 dark:bg-indigo-950/50";
-            if (yWidth > 0) {
-              yearCells.push(
-                `<div style="width:${yWidth}px" class="shrink-0 border-r-2 border-slate-400 dark:border-slate-600 ${yrBg} h-[25px] px-2 flex items-center justify-center text-[11px] font-bold text-slate-800 dark:text-slate-100">TA ${yr}</div>`
-              );
-            }
-
-            for (let q = 0; q < 4; q++) {
-              const qStart = new Date(yr, q * 3, 1, 12, 0, 0);
-              const qEnd = new Date(yr, q * 3 + 3, 0, 12, 0, 0);
-              if (qEnd < tl.startDate || qStart > tl.endDate) continue;
-              const effQStart = qStart < tl.startDate ? tl.startDate : qStart;
-              const effQEnd = qEnd > tl.endDate ? tl.endDate : qEnd;
-              const qWidth = Math.round((diffDays(effQStart, effQEnd) + 1) * tl.pxPerDay);
-              if (qWidth > 0) {
-                const isYearBoundary = q === 3;
-                const borderStyle = isYearBoundary
-                  ? "border-r-2 border-slate-400 dark:border-slate-600"
-                  : "border-r border-slate-300 dark:border-slate-700";
-                const colTint = qColIdx % 2 === 0 ? "bg-white/75 dark:bg-slate-900/35" : "bg-slate-100/75 dark:bg-slate-800/45";
-                const hdrTint = qColIdx % 2 === 0 ? "bg-white dark:bg-slate-900/70" : "bg-slate-100/90 dark:bg-slate-800/70";
-                qCells.push(
-                  `<div style="width:${qWidth}px" class="shrink-0 ${borderStyle} ${hdrTint} h-[27px] flex items-center justify-center text-[11px] font-bold text-indigo-700 dark:text-indigo-300">Q${q + 1}</div>`
-                );
-                gridCols.push(
-                  `<div style="width:${qWidth}px; height:${totalHeight}px" class="shrink-0 ${borderStyle} ${colTint}"></div>`
-                );
-                qColIdx += 1;
-              }
-            }
-          }
-
-          ganttHeader.innerHTML = `
-            <div class="flex border-b border-slate-300 dark:border-slate-600">${yearCells.join("")}</div>
-            <div class="flex">${qCells.join("")}</div>
-          `;
-          ganttGridBg.innerHTML = `<div class="flex h-full">${gridCols.join("")}</div>`;
-        } else {
-          // Month zoom: Top row TA YYYY, bottom row Jan..Des with distinct alternating column shading & border weights
-          const yearCells = [];
-          const monthCells = [];
-          const gridCols = [];
-          const startYear = tl.startDate.getFullYear();
-          const endYear = tl.endDate.getFullYear();
-          let mColIdx = 0;
-
-          for (let yr = startYear; yr <= endYear; yr++) {
-            const yStart = new Date(yr, 0, 1, 12, 0, 0);
-            const yEnd = new Date(yr, 11, 31, 12, 0, 0);
-            const effYStart = yStart < tl.startDate ? tl.startDate : yStart;
-            const effYEnd = yEnd > tl.endDate ? tl.endDate : yEnd;
-            const yWidth = Math.round((diffDays(effYStart, effYEnd) + 1) * tl.pxPerDay);
-            const yrBg = (yr - startYear) % 2 === 0 ? "bg-slate-100 dark:bg-slate-800/90" : "bg-indigo-50/80 dark:bg-indigo-950/50";
-            if (yWidth > 0) {
-              yearCells.push(
-                `<div style="width:${yWidth}px" class="shrink-0 border-r-2 border-slate-400 dark:border-slate-600 ${yrBg} h-[25px] px-2 flex items-center justify-center text-[11px] font-bold text-slate-800 dark:text-slate-100">TA ${yr}</div>`
-              );
-            }
-
-            for (let m = 0; m < 12; m++) {
-              const mStart = new Date(yr, m, 1, 12, 0, 0);
-              const mEnd = new Date(yr, m + 1, 0, 12, 0, 0);
-              if (mEnd < tl.startDate || mStart > tl.endDate) continue;
-              const effMStart = mStart < tl.startDate ? tl.startDate : mStart;
-              const effMEnd = mEnd > tl.endDate ? tl.endDate : mEnd;
-              const mWidth = Math.round((diffDays(effMStart, effMEnd) + 1) * tl.pxPerDay);
-              if (mWidth > 0) {
-                const isYearEnd = m === 11;
-                const isQuarterEnd = m === 2 || m === 5 || m === 8;
-                const borderStyle = isYearEnd
-                  ? "border-r-2 border-slate-400 dark:border-slate-500"
-                  : isQuarterEnd
-                  ? "border-r-[1.5px] border-slate-300 dark:border-slate-600"
-                  : "border-r border-slate-200/90 dark:border-slate-800/90";
-                const colTint = mColIdx % 2 === 0 ? "bg-white/75 dark:bg-slate-900/35" : "bg-slate-100/75 dark:bg-slate-800/45";
-                const hdrTint = mColIdx % 2 === 0 ? "bg-white dark:bg-slate-900/70" : "bg-slate-100/90 dark:bg-slate-800/70";
-                monthCells.push(
-                  `<div style="width:${mWidth}px" class="shrink-0 ${borderStyle} ${hdrTint} h-[27px] flex items-center justify-center text-[10.5px] font-semibold text-slate-600 dark:text-slate-300">${monthNames[m]}</div>`
-                );
-                gridCols.push(
-                  `<div style="width:${mWidth}px; height:${totalHeight}px" class="shrink-0 ${borderStyle} ${colTint}"></div>`
-                );
-                mColIdx += 1;
-              }
-            }
-          }
-
-          ganttHeader.innerHTML = `
-            <div class="flex border-b border-slate-300 dark:border-slate-600">${yearCells.join("")}</div>
-            <div class="flex">${monthCells.join("")}</div>
-          `;
-          ganttGridBg.innerHTML = `<div class="flex h-full">${gridCols.join("")}</div>`;
         }
 
-        // Today vertical line
+        // Today vertical marker line
         const todayDt = new Date();
-        if (todayDt >= tl.startDate && todayDt <= tl.endDate) {
-          const todayX = Math.round(diffDays(tl.startDate, todayDt) * tl.pxPerDay);
-          ganttGridBg.insertAdjacentHTML(
-            "beforeend",
-            `<div id="todayVerticalMarker" style="left:${todayX}px; height:${totalHeight}px" class="absolute top-0 w-0.5 bg-rose-500/85 z-20 pointer-events-none"></div>`
+        todayDt.setHours(12, 0, 0, 0);
+        if (todayDt >= bounds.startDate && todayDt <= bounds.endDate) {
+          const tx = xForDate(todayDt);
+          gridLinesParts.push(
+            `<div style="left:${tx}px;height:${totalHeight}px" class="absolute top-0 w-[2px] bg-rose-500/80 z-20 pointer-events-none"></div>`
           );
         }
 
-        // Render Gantt Bars
-        const barCoordsMap = new Map();
-        const ganttRowsHtml = [];
+        headerCanvas.innerHTML = topHeaderParts.join("") + subHeaderParts.join("");
+        gridBg.innerHTML = gridLinesParts.join("");
 
-        rows.forEach((r, rowIdx) => {
+        // Render Gantt Rows & Bars
+        const ganttRowsContainer = document.getElementById("ganttRowsContainer");
+        const barParts = [];
+        const barGeometryMap = new Map();
+
+        rows.forEach((r, rowIndex) => {
+          const topY = rowIndex * ROW_HEIGHT;
           if (r.rowType === "section") {
-            let summaryBar = "";
+            let secBarHtml = "";
             if (r.secStart !== "-" && r.secEnd !== "-") {
-              const x1 = Math.max(0, diffDays(tl.startDate, parseDate(r.secStart)) * tl.pxPerDay);
-              const x2 = Math.max(x1 + 8, (diffDays(tl.startDate, parseDate(r.secEnd)) + 1) * tl.pxPerDay);
-              summaryBar = `<div style="left:${x1}px; width:${x2 - x1}px" class="absolute top-[16px] h-2 rounded-full bg-slate-400/70 dark:bg-slate-600"></div>`;
+              const sDt = parseDate(r.secStart);
+              const eDt = parseDate(r.secEnd);
+              const bx = Math.max(0, xForDate(sDt));
+              const bw = Math.max(8, (diffDays(sDt, eDt) + 1) * bounds.pxPerDay);
+              secBarHtml = `<div style="left:${bx}px;width:${bw}px;top:15px;height:10px" class="absolute rounded-full bg-slate-400/70 dark:bg-slate-600"></div>`;
             }
-            ganttRowsHtml.push(
-              `<div style="height:${ROW_HEIGHT}px" class="relative border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100/40 dark:bg-slate-800/20">${summaryBar}</div>`
+            barParts.push(
+              `<div style="height:${ROW_HEIGHT}px" class="border-b border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-800/30 relative">${secBarHtml}</div>`
             );
           } else {
             const t = r.task;
             const cat = catMap.get(t.categoryId) || sc.colorCategories[0] || { color: "#4f46e5" };
-            const endDt = calcEndDate(t.start, t.days);
-            const x1 = Math.max(0, diffDays(tl.startDate, parseDate(t.start)) * tl.pxPerDay);
-            const x2 = Math.max(x1 + 14, (diffDays(tl.startDate, endDt) + 1) * tl.pxPerDay);
-            const width = x2 - x1;
+            const sDt = parseDate(t.start);
+            const eDt = calcEndDate(t.start, t.days);
+            const bx = Math.max(0, xForDate(sDt));
+            const bw = Math.max(10, (diffDays(sDt, eDt) + 1) * bounds.pxPerDay);
+            const isParent = r.hasChildren;
 
-            barCoordsMap.set(t.id, { x1, x2, y: rowIdx * ROW_HEIGHT + ROW_HEIGHT / 2 });
+            barGeometryMap.set(t.id, {
+              left: bx,
+              right: bx + bw,
+              centerY: topY + ROW_HEIGHT / 2
+            });
 
-            const barLabel = width > 82 ? `${t.id} • ${t.days} HK` : `${t.id}`;
-            const rightSideLabel = `${t.id} - ${t.name} / ${t.pic}`;
-            const handlesHtml =
-              !state.editorLocked && !r.hasChildren
-                ? `<div class="gantt-resize-handle left" data-resize-left="${escapeHtml(t.id)}"></div>
-                   <div class="gantt-resize-handle right" data-resize-right="${escapeHtml(t.id)}"></div>`
-                : "";
+            const rightLabel = `${t.id} - ${t.name} / ${t.pic}`;
+            const barInnerText = bw > 64 ? `${t.id} • ${t.days} HK` : "";
 
-            ganttRowsHtml.push(`
-              <div style="height:${ROW_HEIGHT}px" class="relative border-b border-slate-100 dark:border-slate-800/70">
-                <div data-gantt-bar="${escapeHtml(t.id)}" style="left:${x1}px; width:${width}px; background-color:${escapeHtml(cat.color)}" class="gantt-bar ${state.editorLocked || r.hasChildren ? "readonly" : ""}" title="${escapeHtml(rightSideLabel)} (${t.days} HK)">
-                  ${handlesHtml}
-                  <span class="truncate pointer-events-none">${escapeHtml(barLabel)}</span>
-                  <span style="left:calc(100% + 8px)" class="absolute text-[11px] font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap pointer-events-none">${escapeHtml(rightSideLabel)}</span>
+            if (isParent) {
+              // Parent summary bar automatically spans earliest start to latest finish of its descendants
+              barParts.push(`
+                <div style="height:${ROW_HEIGHT}px" class="border-b border-slate-100 dark:border-slate-800/70 relative">
+                  <div data-bar-task-id="${escapeHtml(t.id)}" style="left:${bx}px;width:${bw}px;top:12px;height:16px;background-color:${escapeHtml(cat.color)}" class="gantt-bar readonly opacity-90 rounded-sm" title="${escapeHtml(rightLabel)} (${t.days} HK • Rollup Turunan)">
+                    <span class="truncate text-[10px]">${escapeHtml(barInnerText)}</span>
+                    <span style="left:calc(100% + 8px)" class="absolute text-[11px] font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap pointer-events-none">${escapeHtml(rightLabel)}</span>
+                  </div>
                 </div>
-              </div>
-            `);
+              `);
+            } else {
+              barParts.push(`
+                <div style="height:${ROW_HEIGHT}px" class="border-b border-slate-100 dark:border-slate-800/70 relative">
+                  <div data-bar-task-id="${escapeHtml(t.id)}" style="left:${bx}px;width:${bw}px;background-color:${escapeHtml(cat.color)}" class="gantt-bar ${state.editorLocked ? "readonly" : ""}" title="${escapeHtml(rightLabel)} (${formatShortID(t.start)} – ${formatShortID(formatISO(eDt))}, ${t.days} HK)">
+                    ${!state.editorLocked ? `<div data-resize="left" class="gantt-resize-handle left"></div>` : ""}
+                    <span class="truncate">${escapeHtml(barInnerText)}</span>
+                    ${!state.editorLocked ? `<div data-resize="right" class="gantt-resize-handle right"></div>` : ""}
+                    <span style="left:calc(100% + 8px)" class="absolute text-[11px] font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap pointer-events-none">${escapeHtml(rightLabel)}</span>
+                  </div>
+                </div>
+              `);
+            }
           }
         });
 
-        ganttRowsContainer.innerHTML = ganttRowsHtml.join("");
+        ganttRowsContainer.innerHTML = barParts.join("");
 
-        // Render Dependency Arrows
-        ganttArrowsSvg.setAttribute("width", totalWidth);
-        ganttArrowsSvg.setAttribute("height", totalHeight);
-        if (state.showArrows) {
+        // Render Dependency Arrows SVG
+        const arrowsSvg = document.getElementById("ganttArrowsSvg");
+        arrowsSvg.setAttribute("width", totalWidth);
+        arrowsSvg.setAttribute("height", totalHeight);
+        const arrowStrokeColor = state.nightMode ? "#94a3b8" : "#334155";
+        if (!state.showArrows) {
+          arrowsSvg.innerHTML = "";
+        } else {
           const paths = [
             `<defs>
-              <marker id="depArrowHead" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-                <polygon points="0 0, 7 3.5, 0 7" fill="#94a3b8" />
+              <marker id="depArrowHead" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto">
+                <polygon points="0 0, 6 3, 0 6" fill="${arrowStrokeColor}"></polygon>
               </marker>
             </defs>`
           ];
-
           rows.forEach((r) => {
             if (r.rowType !== "task") return;
-            const t = r.task;
-            const targetBox = barCoordsMap.get(t.id);
-            if (!targetBox) return;
-
-            (t.deps || []).forEach((dep) => {
-              const srcBox = barCoordsMap.get(dep.id);
-              if (!srcBox) return;
-              const startX = dep.type === "SS" ? srcBox.x1 : srcBox.x2;
-              const startY = srcBox.y;
-              const endX = targetBox.x1;
-              const endY = targetBox.y;
-              const elbowX = startX + 10;
-              const dStr =
-                endX >= elbowX
-                  ? `M ${startX} ${startY} L ${elbowX} ${startY} L ${elbowX} ${endY} L ${endX - 2} ${endY}`
-                  : `M ${startX} ${startY} L ${elbowX} ${startY} L ${elbowX} ${startY + (endY > startY ? 16 : -16)} L ${endX - 10} ${startY + (endY > startY ? 16 : -16)} L ${endX - 10} ${endY} L ${endX - 2} ${endY}`;
-
+            const targetGeom = barGeometryMap.get(r.task.id);
+            if (!targetGeom) return;
+            (r.task.deps || []).forEach((dep) => {
+              const srcGeom = barGeometryMap.get(dep.id);
+              if (!srcGeom) return;
+              const startX = dep.type === "SS" ? srcGeom.left : srcGeom.right;
+              const startY = srcGeom.centerY;
+              const endX = targetGeom.left;
+              const endY = targetGeom.centerY;
+              const midX = startX + 10;
+              const dPath =
+                endX >= midX
+                  ? `M ${startX} ${startY} L ${midX} ${startY} L ${midX} ${endY} L ${endX - 2} ${endY}`
+                  : `M ${startX} ${startY} L ${midX} ${startY} L ${midX} ${startY + (endY > startY ? 16 : -16)} L ${endX - 10} ${startY + (endY > startY ? 16 : -16)} L ${endX - 10} ${endY} L ${endX - 2} ${endY}`;
               paths.push(
-                `<path d="${dStr}" fill="none" stroke="#94a3b8" stroke-width="1.35" marker-end="url(#depArrowHead)" />`
+                `<path d="${dPath}" fill="none" stroke="${arrowStrokeColor}" stroke-width="0.9" marker-end="url(#depArrowHead)"></path>`
               );
             });
           });
-          ganttArrowsSvg.innerHTML = paths.join("");
-        } else {
-          ganttArrowsSvg.innerHTML = "";
+          arrowsSvg.innerHTML = paths.join("");
         }
 
-        // Attach Interactive Drag & Resize on Gantt Bars
-        ganttRowsContainer.querySelectorAll("[data-gantt-bar]").forEach((barEl) => {
-          const taskId = barEl.dataset.ganttBar;
-          const t = sc.tasks.find((item) => item.id === taskId);
-          if (!t) return;
-          const hasKids = sc.tasks.some((c) => c.parentId === t.id);
+        // Attach Bar Drag / Resize / Double-Click Handlers
+        ganttRowsContainer.querySelectorAll(".gantt-bar").forEach((barEl) => {
+          const tId = barEl.dataset.barTaskId;
+          const task = sc.tasks.find((x) => x.id === tId);
+          if (!task) return;
+          const isParent = sc.tasks.some((c) => c.parentId === task.id);
 
-          barEl.ondblclick = () => openTaskModal(t.id);
-          if (state.editorLocked || hasKids) return;
-
-          const startDrag = (e, mode) => {
+          barEl.ondblclick = (e) => {
             e.stopPropagation();
+            openTaskModal(task.id);
+          };
+
+          if (state.editorLocked || isParent) return;
+
+          barEl.onmousedown = (e) => {
+            if (e.button !== 0) return;
+            e.stopPropagation();
+            const resizeDir = e.target && e.target.dataset ? e.target.dataset.resize : null;
             const startClientX = e.clientX;
-            const origStart = t.start;
-            const origDays = t.days;
-            const origEnd = calcEndDate(origStart, origDays);
+            const origStartDt = parseDate(task.start);
+            const origDays = task.days;
+            const origEndDt = calcEndDate(task.start, origDays);
             let moved = false;
 
             const onMove = (ev) => {
               const dx = ev.clientX - startClientX;
               if (Math.abs(dx) > 3) moved = true;
-              const deltaDays = Math.round(dx / tl.pxPerDay);
+              const deltaDays = Math.round(dx / bounds.pxPerDay);
 
-              if (mode === "move") {
-                const rawDt = parseDate(origStart);
-                rawDt.setDate(rawDt.getDate() + deltaDays);
-                t.start = formatISO(snapWorkDay(rawDt));
-              } else if (mode === "right") {
-                const rawEnd = new Date(origEnd.getTime());
-                rawEnd.setDate(rawEnd.getDate() + deltaDays);
-                t.days = Math.max(1, calcWorkingDaysBetween(origStart, formatISO(rawEnd)));
-              } else if (mode === "left") {
-                const rawStart = parseDate(origStart);
-                rawStart.setDate(rawStart.getDate() + deltaDays);
-                const snapped = snapWorkDay(rawStart);
-                if (snapped <= origEnd) {
-                  t.start = formatISO(snapped);
-                  t.days = Math.max(1, calcWorkingDaysBetween(t.start, formatISO(origEnd)));
+              if (resizeDir === "right") {
+                const candidateEnd = new Date(origEndDt.getTime() + deltaDays * 86400000);
+                if (candidateEnd >= origStartDt) {
+                  const newHk = Math.max(1, calcWorkingDaysBetween(task.start, formatISO(candidateEnd)));
+                  const newWidth = Math.max(10, (diffDays(origStartDt, calcEndDate(task.start, newHk)) + 1) * bounds.pxPerDay);
+                  barEl.style.width = `${newWidth}px`;
                 }
+              } else if (resizeDir === "left") {
+                const candidateStart = snapWorkDay(new Date(origStartDt.getTime() + deltaDays * 86400000));
+                if (candidateStart <= origEndDt) {
+                  barEl.style.left = `${Math.max(0, xForDate(candidateStart))}px`;
+                  const newWidth = Math.max(10, (diffDays(candidateStart, origEndDt) + 1) * bounds.pxPerDay);
+                  barEl.style.width = `${newWidth}px`;
+                }
+              } else {
+                const candidateStart = snapWorkDay(new Date(origStartDt.getTime() + deltaDays * 86400000));
+                barEl.style.left = `${Math.max(0, xForDate(candidateStart))}px`;
               }
-
-              const newX1 = Math.max(0, diffDays(tl.startDate, parseDate(t.start)) * tl.pxPerDay);
-              const newX2 = Math.max(newX1 + 14, (diffDays(tl.startDate, calcEndDate(t.start, t.days)) + 1) * tl.pxPerDay);
-              barEl.style.left = `${newX1}px`;
-              barEl.style.width = `${newX2 - newX1}px`;
             };
 
-            const onUp = () => {
+            const onUp = (ev) => {
               window.removeEventListener("mousemove", onMove);
               window.removeEventListener("mouseup", onUp);
-              if (moved) {
-                if (mode === "move" || mode === "left") {
-                  adjustDependencyLagsForManualStart(t, sc.tasks);
+              if (!moved) return;
+
+              const dx = ev.clientX - startClientX;
+              const deltaDays = Math.round(dx / bounds.pxPerDay);
+              recordUndo();
+
+              if (resizeDir === "right") {
+                const candidateEnd = new Date(origEndDt.getTime() + deltaDays * 86400000);
+                if (candidateEnd >= origStartDt) {
+                  task.days = Math.max(1, calcWorkingDaysBetween(task.start, formatISO(candidateEnd)));
                 }
-                recalculateSchedule(state.autoCascade);
-                renderAll();
-                scheduleCloudSave();
+              } else if (resizeDir === "left") {
+                const candidateStart = snapWorkDay(new Date(origStartDt.getTime() + deltaDays * 86400000));
+                if (candidateStart <= origEndDt) {
+                  task.start = formatISO(candidateStart);
+                  task.days = Math.max(1, calcWorkingDaysBetween(task.start, formatISO(origEndDt)));
+                  adjustDependencyLagsForManualStart(task, sc.tasks);
+                }
+              } else {
+                const candidateStart = snapWorkDay(new Date(origStartDt.getTime() + deltaDays * 86400000));
+                task.start = formatISO(candidateStart);
+                adjustDependencyLagsForManualStart(task, sc.tasks);
               }
+
+              recalculateSchedule(state.autoCascade);
+              renderAll();
+              scheduleCloudSave();
             };
 
             window.addEventListener("mousemove", onMove);
             window.addEventListener("mouseup", onUp);
           };
-
-          barEl.onmousedown = (e) => {
-            if (e.target.dataset.resizeLeft) startDrag(e, "left");
-            else if (e.target.dataset.resizeRight) startDrag(e, "right");
-            else startDrag(e, "move");
-          };
         });
       }
 
       // =========================================================================
-      // 12. EXPORTS: JSON, CSV & PDF
+      // 12. EXPORTS (JSON, CSV, PDF) & TOOLBAR EVENT LISTENERS
       // =========================================================================
-      function exportJsonFile() {
-        const sc = getActiveScenario();
-        const blob = new Blob([JSON.stringify({ scenarioName: state.activeScenario, exportedAt: new Date().toISOString(), ...sc }, null, 2)], {
-          type: "application/json"
-        });
+      function exportScheduleJson() {
+        const payload = {
+          app: "OLIFS Project Implementation Plan",
+          exportedAt: new Date().toISOString(),
+          activeScenario: state.activeScenario,
+          scenarioData: getActiveScenario()
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `OLIFS_${state.activeScenario.replace(/\s+/g, "_")}_${formatISO(new Date())}.json`;
+        a.download = `OLIFS_Schedule_${state.activeScenario.replace(/\s+/g, "_")}_${formatISO(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast("Backup JSON berhasil diunduh.", "success");
+        showToast("File JSON berhasil disimpan.", "success");
       }
 
-      function exportCsvFile() {
+      function exportScheduleCsv() {
         const sc = getActiveScenario();
-        const headers = ["ID", "Section", "Aktivitas", "PIC", "Mulai", "Selesai", "Hari_Kerja", "Anggaran_IDR", "Anggaran_USD", "Predecessor"];
+        const secMap = new Map(sc.sections.map((s) => [s.id, `${s.code} ${s.title}`]));
+        const headers = ["Master_Activity", "ID", "Aktivitas", "PIC", "Mulai", "Selesai", "Hari_Kerja", "Anggaran_IDR", "Predecessor"];
         const lines = [headers.join(",")];
-        const rate = Number(sc.usdRate) || DEFAULT_USD_RATE;
-
         sc.tasks.forEach((t) => {
           const endIso = formatISO(calcEndDate(t.start, t.days));
-          const bIdr = computeEffectiveTaskBudget(t, sc.tasks);
-          const preds = (t.deps || []).map((d) => `${d.id}${d.type}${d.lag ? (d.lag > 0 ? "+" + d.lag : d.lag) : ""}`).join(";");
+          const effBudget = Math.round(computeEffectiveTaskBudget(t, sc.tasks));
+          const pred = (t.deps || []).map((d) => `${d.id}${d.type}${d.lag ? (d.lag > 0 ? "+" + d.lag : d.lag) : ""}`).join(";");
           lines.push(
             [
+              `"${(secMap.get(t.sectionId) || "").replace(/"/g, '""')}"`,
               `"${t.id}"`,
-              `"${t.sectionId}"`,
-              `"${(t.name || "").replace(/"/g, '""')}"`,
-              `"${(t.pic || "").replace(/"/g, '""')}"`,
+              `"${t.name.replace(/"/g, '""')}"`,
+              `"${t.pic.replace(/"/g, '""')}"`,
               t.start,
               endIso,
               t.days,
-              Math.round(bIdr),
-              (bIdr / rate).toFixed(2),
-              `"${preds}"`
+              effBudget,
+              `"${pred}"`
             ].join(",")
           );
         });
-
         const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -3561,10 +3775,10 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast("File CSV berhasil diekspor.", "success");
+        showToast("File CSV berhasil diunduh.", "success");
       }
 
-      function exportPdfFile() {
+      function exportSchedulePdf() {
         if (!window.jspdf || !window.jspdf.jsPDF) {
           window.print();
           return;
@@ -3574,100 +3788,96 @@
         const sc = getActiveScenario();
         docPdf.setFontSize(13);
         docPdf.text(`OLIFS Project Implementation Plan — ${state.activeScenario}`, 40, 36);
+        docPdf.setFontSize(9);
+        docPdf.text(`Dicetak: ${new Date().toLocaleString("id-ID")} | Mata Uang: ${state.currencyMode}`, 40, 52);
 
         const bodyRows = sc.tasks.map((t) => [
           t.id,
           t.name,
-          t.pic,
           formatShortID(t.start),
           formatShortID(formatISO(calcEndDate(t.start, t.days))),
           `${t.days} HK`,
-          formatCurrencyShort(computeEffectiveTaskBudget(t, sc.tasks))
+          formatCurrencyShort(computeEffectiveTaskBudget(t, sc.tasks)),
+          t.pic
         ]);
 
         if (typeof docPdf.autoTable === "function") {
           docPdf.autoTable({
-            startY: 50,
-            head: [["ID", "Aktivitas / Paket", "Unit / PIC", "Mulai", "Selesai", "HK", `Anggaran (${state.currencyMode})`]],
+            startY: 64,
+            head: [["ID", "Aktivitas / Paket", "Mulai", "Selesai", "Durasi", "Anggaran", "Unit / PIC"]],
             body: bodyRows,
-            styles: { fontSize: 8 }
+            styles: { fontSize: 8, cellPadding: 4 },
+            headStyles: { fillColor: [79, 70, 229] }
           });
         }
-        docPdf.save(`OLIFS_Plan_${formatISO(new Date())}.pdf`);
-        showToast("File PDF berhasil dibuat.", "success");
+        docPdf.save(`OLIFS_Schedule_${formatISO(new Date())}.pdf`);
+        showToast("Dokumen PDF berhasil diunduh.", "success");
       }
 
       // =========================================================================
-      // 13. INITIALIZATION & GLOBAL EVENT BINDINGS
+      // 13. INITIALIZATION & GLOBAL EVENT WIRING
       // =========================================================================
-      function initFirebaseUiBridge() {
-        const applyStatus = (st) => {
+      window.__onOlifsFirebaseReady = function () {
+        if (!window.__OLIFS_FIREBASE__) return;
+        window.__OLIFS_FIREBASE__.onStatusChange((st) => {
           const badge = document.getElementById("cloudStatusBadge");
           const dot = document.getElementById("cloudStatusDot");
-          const text = document.getElementById("cloudStatusText");
-          if (!badge || !dot || !text) return;
-          text.textContent = st.text;
-          badge.title = st.detail || st.text;
+          const txt = document.getElementById("cloudStatusText");
+          if (!badge || !dot || !txt) return;
+          txt.textContent = st.text;
           if (st.status === "connected") {
-            badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35";
+            badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 cursor-pointer";
             dot.className = "w-2 h-2 rounded-full bg-emerald-400";
           } else if (st.status === "error") {
-            badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/35";
+            badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/35 cursor-pointer";
             dot.className = "w-2 h-2 rounded-full bg-rose-400";
           } else {
-            badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35";
+            badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35 cursor-pointer";
             dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
           }
-        };
+        });
 
-        const hookBridge = () => {
-          if (!window.__OLIFS_FIREBASE__) return;
-          window.__OLIFS_FIREBASE__.onStatusChange(applyStatus);
-          window.__OLIFS_FIREBASE__.subscribeScenario(state.activeScenario, (scenName, remoteData, hasPending) => {
-            if (hasPending || typeof remoteData.payloadJson !== "string") return;
-            try {
-              const parsed = JSON.parse(remoteData.payloadJson);
-              if (parsed && Array.isArray(parsed.tasks)) {
-                isApplyingRemote = true;
-                const secs = Array.isArray(parsed.sections) && parsed.sections.length ? parsed.sections : cloneDeep(SEED_SECTIONS);
-                state.scenarios[scenName] = {
-                  sections: secs,
-                  tasks: parsed.tasks.map((t) => normalizeTask(t, secs[0].id)),
-                  colorCategories:
-                    Array.isArray(parsed.colorCategories) && parsed.colorCategories.length
-                      ? parsed.colorCategories
-                      : cloneDeep(DEFAULT_COLOR_CATEGORIES),
-                  usdRate: Number(parsed.usdRate) > 0 ? Number(parsed.usdRate) : DEFAULT_USD_RATE
-                };
-                recalculateSchedule(state.autoCascade);
-                persistLocalState();
-                renderAll();
-                isApplyingRemote = false;
-              }
-            } catch (e) {
+        window.__OLIFS_FIREBASE__.subscribeScenario(state.activeScenario, (scName, remoteDoc, isPending) => {
+          if (isPending || !remoteDoc || typeof remoteDoc.payloadJson !== "string") return;
+          try {
+            const parsed = JSON.parse(remoteDoc.payloadJson);
+            if (parsed && Array.isArray(parsed.tasks)) {
+              isApplyingRemote = true;
+              const secs = Array.isArray(parsed.sections) && parsed.sections.length ? parsed.sections : cloneDeep(SEED_SECTIONS);
+              state.scenarios[scName] = {
+                sections: secs,
+                tasks: parsed.tasks.map((t) => normalizeTask(t, secs[0].id)),
+                colorCategories:
+                  Array.isArray(parsed.colorCategories) && parsed.colorCategories.length
+                    ? parsed.colorCategories
+                    : cloneDeep(DEFAULT_COLOR_CATEGORIES),
+                usdRate: Number(parsed.usdRate) > 0 ? Number(parsed.usdRate) : DEFAULT_USD_RATE
+              };
+              recalculateSchedule(state.autoCascade);
+              persistLocalState();
+              renderAll();
               isApplyingRemote = false;
             }
-          });
-        };
+          } catch (e) {
+            isApplyingRemote = false;
+          }
+        });
+      };
 
-        if (window.__OLIFS_FIREBASE__) {
-          hookBridge();
-        } else {
-          window.__onOlifsFirebaseReady = hookBridge;
-        }
-      }
-
-      document.addEventListener("DOMContentLoaded", () => {
+      window.addEventListener("DOMContentLoaded", () => {
         loadLocalState();
         recalculateSchedule(state.autoCascade);
         renderAll();
-        initFirebaseUiBridge();
 
-        // Scroll sync between Table & Gantt
-        const leftBody = document.getElementById("leftBodyScroll");
+        if (window.__OLIFS_FIREBASE__) {
+          window.__onOlifsFirebaseReady();
+        }
+
+        // Scroll Synchronization between Left Table & Right Gantt
         const leftHeader = document.getElementById("leftHeaderScroll");
-        const ganttBody = document.getElementById("ganttBodyScroll");
+        const leftBody = document.getElementById("leftBodyScroll");
         const ganttHeader = document.getElementById("ganttHeaderScroll");
+        const ganttBody = document.getElementById("ganttBodyScroll");
 
         let syncingScroll = false;
         leftBody.addEventListener("scroll", () => {
@@ -3687,51 +3897,47 @@
           }
         });
 
-        // Split pane resizer
+        // Split Pane Resizer
         const resizer = document.getElementById("splitResizer");
         const leftPane = document.getElementById("leftPane");
-        let isResizing = false;
+        let isResizingSplit = false;
         resizer.addEventListener("mousedown", () => {
-          isResizing = true;
+          isResizingSplit = true;
           resizer.classList.add("active");
           document.body.style.cursor = "col-resize";
         });
         window.addEventListener("mousemove", (e) => {
-          if (!isResizing) return;
-          const pct = Math.min(82, Math.max(22, (e.clientX / window.innerWidth) * 100));
+          if (!isResizingSplit) return;
+          const pct = Math.min(82, Math.max(20, (e.clientX / window.innerWidth) * 100));
           leftPane.style.width = `${pct}%`;
         });
         window.addEventListener("mouseup", () => {
-          if (isResizing) {
-            isResizing = false;
+          if (isResizingSplit) {
+            isResizingSplit = false;
             resizer.classList.remove("active");
             document.body.style.cursor = "";
           }
         });
 
         // Header Buttons
+        document.getElementById("cloudStatusBadge").onclick = openCloudInfoModal;
         document.getElementById("themeToggleBtn").onclick = () => {
           state.nightMode = !state.nightMode;
           persistLocalState();
           renderAll();
         };
-
         document.getElementById("editorLockBtn").onclick = () => {
           if (state.editorLocked) {
             openPinModal("unlock");
           } else {
             state.editorLocked = true;
             renderAll();
-            showToast("Mode Editor dikunci (View-Only).");
+            showToast("Editor dikunci kembali.");
           }
         };
-
         document.getElementById("pinSettingsBtn").onclick = () => openPinModal("change");
-        const cloudBtn = document.getElementById("cloudInfoBtn");
-        if (cloudBtn) cloudBtn.onclick = openCloudInfoModal;
-        document.getElementById("cloudStatusBadge").style.cursor = "pointer";
-        document.getElementById("cloudStatusBadge").onclick = openCloudInfoModal;
 
+        // Scenarios: Select, Load, Save As, Delete
         document.getElementById("scenarioSelect").onchange = (e) => {
           state.activeScenario = e.target.value;
           recalculateSchedule(state.autoCascade);
@@ -3742,18 +3948,14 @@
           }
         };
 
-        document.getElementById("saveScenarioAsBtn").onclick = openSaveScenarioAsModal;
-
         document.getElementById("loadScenarioBtn").onclick = async () => {
-          const targetScen = document.getElementById("scenarioSelect").value || state.activeScenario;
-          state.activeScenario = targetScen;
+          const targetName = state.activeScenario;
           if (window.__OLIFS_FIREBASE__) {
             try {
-              const remote = await window.__OLIFS_FIREBASE__.loadScenario(targetScen);
+              const remote = await window.__OLIFS_FIREBASE__.loadScenario(targetName);
               if (remote && Array.isArray(remote.tasks)) {
-                isApplyingRemote = true;
                 const secs = Array.isArray(remote.sections) && remote.sections.length ? remote.sections : cloneDeep(SEED_SECTIONS);
-                state.scenarios[targetScen] = {
+                state.scenarios[targetName] = {
                   sections: secs,
                   tasks: remote.tasks.map((t) => normalizeTask(t, secs[0].id)),
                   colorCategories:
@@ -3762,33 +3964,33 @@
                       : cloneDeep(DEFAULT_COLOR_CATEGORIES),
                   usdRate: Number(remote.usdRate) > 0 ? Number(remote.usdRate) : DEFAULT_USD_RATE
                 };
-                isApplyingRemote = false;
                 recalculateSchedule(state.autoCascade);
                 persistLocalState();
                 renderAll();
-                window.__OLIFS_FIREBASE__.subscribeScenario(targetScen);
-                showToast(`Skenario "${targetScen}" berhasil dimuat dari Cloud.`, "success");
+                showToast(`Skenario "${targetName}" dimuat ulang dari Cloud.`, "success");
                 return;
               }
-            } catch (err) {
-              isApplyingRemote = false;
+            } catch (e) {
+              console.warn(e);
             }
           }
           recalculateSchedule(state.autoCascade);
-          persistLocalState();
           renderAll();
-          showToast(`Skenario "${targetScen}" dimuat dari penyimpanan lokal.`, "success");
+          showToast(`Skenario "${targetName}" dimuat ulang.`, "info");
         };
+
+        document.getElementById("saveScenarioAsBtn").onclick = openSaveScenarioAsModal;
+        document.getElementById("duplicateScenarioBtn").onclick = duplicateActiveScenario;
 
         document.getElementById("deleteScenarioBtn").onclick = () => {
           if (!checkEditable()) return;
-          const keys = Object.keys(state.scenarios);
-          if (keys.length <= 1) {
+          const names = Object.keys(state.scenarios);
+          if (names.length <= 1) {
             showToast("Minimal harus menyisakan 1 skenario aktif.", "error");
             return;
           }
-          const targetScen = state.activeScenario;
-          delete state.scenarios[targetScen];
+          const deletedName = state.activeScenario;
+          delete state.scenarios[deletedName];
           state.activeScenario = Object.keys(state.scenarios)[0];
           recalculateSchedule(state.autoCascade);
           persistLocalState();
@@ -3796,10 +3998,11 @@
           if (window.__OLIFS_FIREBASE__) {
             window.__OLIFS_FIREBASE__.subscribeScenario(state.activeScenario);
           }
-          showToast(`Skenario "${targetScen}" berhasil dihapus.`, "info");
+          showToast(`Skenario "${deletedName}" dihapus.`, "info");
         };
 
-        document.getElementById("exportJsonBtn").onclick = exportJsonFile;
+        // Exports & Undo
+        document.getElementById("exportJsonBtn").onclick = exportScheduleJson;
         document.getElementById("importJsonInput").onchange = (e) => {
           if (!checkEditable()) return;
           const file = e.target.files[0];
@@ -3808,38 +4011,40 @@
           reader.onload = (ev) => {
             try {
               const parsed = JSON.parse(ev.target.result);
-              if (Array.isArray(parsed.tasks)) {
+              const scData = parsed.scenarioData || parsed;
+              if (scData && Array.isArray(scData.tasks)) {
                 recordUndo();
-                const secs = Array.isArray(parsed.sections) && parsed.sections.length ? parsed.sections : cloneDeep(SEED_SECTIONS);
+                const secs = Array.isArray(scData.sections) && scData.sections.length ? scData.sections : cloneDeep(SEED_SECTIONS);
                 state.scenarios[state.activeScenario] = {
                   sections: secs,
-                  tasks: parsed.tasks.map((t) => normalizeTask(t, secs[0].id)),
+                  tasks: scData.tasks.map((t) => normalizeTask(t, secs[0].id)),
                   colorCategories:
-                    Array.isArray(parsed.colorCategories) && parsed.colorCategories.length
-                      ? parsed.colorCategories
+                    Array.isArray(scData.colorCategories) && scData.colorCategories.length
+                      ? scData.colorCategories
                       : cloneDeep(DEFAULT_COLOR_CATEGORIES),
-                  usdRate: Number(parsed.usdRate) > 0 ? Number(parsed.usdRate) : DEFAULT_USD_RATE
+                  usdRate: Number(scData.usdRate) > 0 ? Number(scData.usdRate) : DEFAULT_USD_RATE
                 };
                 recalculateSchedule(state.autoCascade);
                 renderAll();
                 scheduleCloudSave();
                 showToast("File JSON berhasil dimuat.", "success");
+              } else {
+                showToast("Format JSON tidak valid.", "error");
               }
             } catch (err) {
-              showToast("Format file JSON tidak valid.", "error");
+              showToast("Gagal membaca file JSON.", "error");
             }
           };
           reader.readAsText(file);
           e.target.value = "";
         };
-
-        document.getElementById("exportCsvBtn").onclick = exportCsvFile;
-        document.getElementById("exportPdfBtn").onclick = exportPdfFile;
+        document.getElementById("exportCsvBtn").onclick = exportScheduleCsv;
+        document.getElementById("exportPdfBtn").onclick = exportSchedulePdf;
         document.getElementById("undoBtn").onclick = performUndo;
 
-        // Secondary Toolbar Controls
+        // Toolbar Controls
         document.getElementById("addMasterActivityBtn").onclick = () => openMasterActivityModal(null);
-        document.getElementById("addActivityBtn").onclick = () => openTaskModal(null, "SEC-1", null);
+        document.getElementById("addActivityBtn").onclick = () => openTaskModal(null, getActiveScenario().sections[0].id, null);
         document.getElementById("searchInput").oninput = (e) => {
           state.searchQuery = e.target.value;
           renderAll();
@@ -3868,7 +4073,6 @@
             scheduleCloudSave();
           }
         };
-
         document.getElementById("currencyModeSelect").onchange = (e) => {
           state.currencyMode = e.target.value;
           persistLocalState();
@@ -3881,7 +4085,6 @@
           persistLocalState();
           renderAll();
         };
-
         document.getElementById("arrowsToggle").onclick = () => {
           state.showArrows = !state.showArrows;
           persistLocalState();
@@ -3897,17 +4100,15 @@
         });
 
         document.getElementById("cashflowRecapBtn").onclick = openCashflowRecapModal;
-
         document.getElementById("jumpTodayBtn").onclick = () => {
-          const marker = document.getElementById("todayVerticalMarker");
-          if (marker) {
-            ganttBody.scrollTo({ left: Math.max(0, marker.offsetLeft - 180), behavior: "smooth" });
-          } else {
-            showToast("Tanggal hari ini berada di luar rentang timeline.");
-          }
+          const bounds = computeTimelineBounds();
+          const todayDt = new Date();
+          todayDt.setHours(12, 0, 0, 0);
+          const x = Math.max(0, diffDays(bounds.startDate, todayDt) * bounds.pxPerDay - 160);
+          ganttBody.scrollTo({ left: x, behavior: "smooth" });
         };
 
-        // Floating Popovers (Kolom, Hidden, Kategori Warna)
+        // Floating Popover Portals
         const popovers = [
           { btnId: "colVisibilityBtn", menuId: "colVisibilityMenu", onOpen: renderColumnVisibilityMenu },
           { btnId: "hiddenTasksBtn", menuId: "hiddenTasksMenu", onOpen: renderHiddenTasksMenu },
@@ -3915,21 +4116,21 @@
         ];
 
         popovers.forEach(({ btnId, menuId, onOpen }) => {
-          const btn = document.getElementById(btnId);
-          const menu = document.getElementById(menuId);
-          btn.addEventListener("click", (e) => {
+          const btnEl = document.getElementById(btnId);
+          const menuEl = document.getElementById(menuId);
+          btnEl.addEventListener("click", (e) => {
             e.stopPropagation();
-            const isHidden = menu.classList.contains("hidden");
+            const isHidden = menuEl.classList.contains("hidden");
             popovers.forEach((p) => document.getElementById(p.menuId).classList.add("hidden"));
             if (isHidden) {
               if (typeof onOpen === "function") onOpen();
-              positionFloatingPopover(btn, menu);
+              positionFloatingPopover(btnEl, menuEl);
             }
           });
-          menu.addEventListener("click", (e) => e.stopPropagation());
+          menuEl.addEventListener("click", (e) => e.stopPropagation());
         });
 
-        document.addEventListener("click", () => {
+        window.addEventListener("click", () => {
           popovers.forEach((p) => document.getElementById(p.menuId).classList.add("hidden"));
         });
 
@@ -3956,11 +4157,6 @@
           renderAll();
           scheduleCloudSave();
         };
-
-        // Close modal on backdrop click
-        document.getElementById("modalBackdrop").addEventListener("click", (e) => {
-          if (e.target.id === "modalBackdrop") closeModal();
-        });
       });
     })();
   </script>
