@@ -236,9 +236,9 @@
       </button>
 
       <!-- Editor Lock / Unlock -->
-      <button id="editorLockBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-semibold flex items-center gap-1.5 transition">
-        <span id="lockStateIcon">🔓</span>
-        <span id="lockStateText">Editor Aktif (Lock)</span>
+      <button id="editorLockBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-semibold flex items-center gap-1.5 transition">
+        <span id="lockStateIcon">🔒</span>
+        <span id="lockStateText">Editor Terkunci</span>
       </button>
 
       <!-- PIN Settings -->
@@ -1104,7 +1104,7 @@
 
       const state = {
         nightMode: cached && typeof cached.nightMode === "boolean" ? cached.nightMode : false,
-        editorLocked: false,
+        editorLocked: true,
         pinCode: DEFAULT_PIN,
         activeScenario: cached && cached.activeScenario ? cached.activeScenario : "Skenario 1",
         scenarios: cached && cached.scenarios
