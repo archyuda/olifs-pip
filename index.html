@@ -518,7 +518,7 @@
     }
 
     function getScenarioDocRef(scenarioName) {
-      if (!db || !currentUser) return null;
+      if (!db) return null;
       const docKey = encodeURIComponent((scenarioName || "Skenario 1").trim() || "Skenario 1");
       // Strictly compliant Firestore path: /artifacts/{appId}/public/data/{collectionName}
       return doc(db, "artifacts", APP_ID, "public", "data", "olifs_schedules", docKey);
@@ -531,7 +531,7 @@
       const target = scenarioName || currentScenarioSubscribed || "Skenario 1";
       currentScenarioSubscribed = target;
 
-      if (!db || !currentUser) return;
+      if (!db) return;
 
       if (typeof unsubscribeDoc === "function") {
         try {
@@ -551,7 +551,7 @@
           emitStatus(
             "connected",
             `Cloud Aktif (${EMBEDDED_FIREBASE_CONFIG.projectId})`,
-            currentUser ? `UID: ${currentUser.uid}` : ""
+            currentUser ? `UID: ${currentUser.uid}` : "Firestore Terhubung"
           );
           if (snap.exists() && typeof onRemoteUpdateCb === "function") {
             const data = snap.data() || {};
@@ -560,10 +560,16 @@
         },
         (err) => {
           console.warn("Firestore snapshot error:", err);
+          const code = err && err.code ? err.code : "";
+          const hint = code === "permission-denied"
+            ? "Firestore Rules menolak akses (cek Rules di Firebase Console)"
+            : err && err.message
+            ? err.message
+            : "Periksa Firestore Rules";
           emitStatus(
             "error",
-            "Mode Lokal (Cloud Terbatas)",
-            err && err.message ? err.message : "Periksa Firestore Rules"
+            code === "permission-denied" ? "Cloud: Permission Denied" : "Mode Lokal (Cloud Error)",
+            hint
           );
         }
       );
@@ -582,56 +588,36 @@
         auth = getAuth(app);
         db = getFirestore(app);
 
-        if (typeof window.__initial_auth_token === "string" && window.__initial_auth_token.trim() !== "") {
-          await signInWithCustomToken(auth, window.__initial_auth_token.trim());
-        } else {
-          await signInAnonymously(auth);
+        // Try authentication non-blockingly so Firestore still connects even if Anonymous Auth is disabled
+        try {
+          if (typeof window.__initial_auth_token === "string" && window.__initial_auth_token.trim() !== "") {
+            await signInWithCustomToken(auth, window.__initial_auth_token.trim());
+          } else {
+            await signInAnonymously(auth);
+          }
+          currentUser = auth.currentUser;
+        } catch (authErr) {
+          console.warn("Firebase Auth skipped/disabled, continuing with Firestore:", authErr);
+          currentUser = auth.currentUser || null;
         }
 
-        currentUser = auth.currentUser;
-        if (!currentUser) {
-          currentUser = await new Promise((resolve) => {
-            const unsub = onAuthStateChanged(auth, (u) => {
-              if (u) {
-                unsub();
-                resolve(u);
-              }
-            });
-            setTimeout(() => {
-              unsub();
-              resolve(auth.currentUser);
-            }, 5000);
-          });
-        }
+        // Verify Firestore connection immediately via snapshot / read
+        subscribeScenario(currentScenarioSubscribed || "Skenario 1", onRemoteUpdateCb);
 
-        if (!currentUser) {
-          throw new Error("Autentikasi anonim Firebase gagal.");
-        }
-
-        emitStatus(
-          "connected",
-          `Cloud Aktif (${EMBEDDED_FIREBASE_CONFIG.projectId})`,
-          `UID: ${currentUser.uid}`
-        );
-
-        if (onRemoteUpdateCb) {
-          subscribeScenario(currentScenarioSubscribed || "Skenario 1", onRemoteUpdateCb);
-        }
-
-        return { ok: true, uid: currentUser.uid };
+        return { ok: true, uid: currentUser ? currentUser.uid : "guest" };
       } catch (error) {
         console.warn("Firebase init fallback:", error);
         emitStatus(
           "error",
           "Mode Lokal (Cloud Offline)",
-          error && error.message ? error.message : "Gagal terhubung ke Firebase"
+          error && error.message ? error.message : "Gagal inisialisasi Firebase"
         );
         return { ok: false, error: error && error.message ? error.message : String(error) };
       }
     }
 
     async function saveScenario(scenarioName, payloadObject) {
-      if (!db || !currentUser) {
+      if (!db) {
         const res = await initCloud();
         if (!res.ok) throw new Error(res.error || "Firebase belum terhubung.");
       }
@@ -643,7 +629,7 @@
         {
           scenarioName: scenarioName || "Skenario 1",
           updatedAt: new Date().toISOString(),
-          updatedBy: currentUser.uid,
+          updatedBy: currentUser ? currentUser.uid : "web-client",
           projectId: EMBEDDED_FIREBASE_CONFIG.projectId,
           payloadJson: JSON.stringify(payloadObject || {})
         },
@@ -659,7 +645,7 @@
     }
 
     async function loadScenario(scenarioName) {
-      if (!db || !currentUser) {
+      if (!db) {
         const res = await initCloud();
         if (!res.ok) return null;
       }
@@ -690,6 +676,10 @@
       },
       getStatus: () => statusState
     };
+
+    if (typeof window.__onOlifsFirebaseReady === "function") {
+      window.__onOlifsFirebaseReady();
+    }
 
     initCloud();
   </script>
@@ -1244,6 +1234,7 @@
       // Wire Firebase Status Badge & Realtime Listener
       function initFirebaseUiBridge() {
         if (!window.__OLIFS_FIREBASE__) {
+          window.__onOlifsFirebaseReady = () => initFirebaseUiBridge();
           return;
         }
 
