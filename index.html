@@ -254,18 +254,18 @@
         PIN
       </button>
 
-      <!-- Cloud Status / Manual Sync -->
-      <button id="cloudInfoBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-semibold flex items-center gap-1.5 transition" title="Info Koneksi & Sinkronisasi Firebase Cloud">
-        <span>☁️</span>
-        <span>Cloud</span>
-      </button>
-
-      <!-- Scenario Selector + Save As -->
+      <!-- Scenario Selector + Save As + Load + Delete -->
       <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg overflow-hidden">
         <span class="pl-2.5 pr-1 text-slate-400 text-[11px]">Skenario:</span>
-        <select id="scenarioSelect" class="bg-slate-900 text-white font-semibold text-xs py-1.5 pr-2 outline-none cursor-pointer"></select>
+        <select id="scenarioSelect" class="bg-slate-900 text-white font-semibold text-xs py-1.5 pr-1.5 outline-none cursor-pointer"></select>
+        <button id="loadScenarioBtn" type="button" title="Muat Ulang Skenario Terpilih (Lokal / Cloud)" class="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold border-l border-slate-700 transition">
+          ↻ Load
+        </button>
         <button id="saveScenarioAsBtn" type="button" class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold flex items-center gap-1 transition">
           <span>💾 Save As</span>
+        </button>
+        <button id="deleteScenarioBtn" type="button" title="Hapus Skenario Terpilih" class="editor-only px-2 py-1.5 bg-rose-600/25 hover:bg-rose-600/45 text-rose-300 font-semibold border-l border-slate-700 transition">
+          🗑
         </button>
       </div>
 
@@ -306,14 +306,18 @@
   <div id="toolbar" class="bg-white border-b border-slate-200 px-3 sm:px-4 py-1.5 flex flex-col gap-1.5 z-40 shrink-0 relative">
     <!-- Row 1: Compact Single-Line Controls -->
     <div class="flex items-center gap-1.5 w-full overflow-x-auto no-scrollbar">
+      <button id="addMasterActivityBtn" type="button" class="editor-only px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold shadow-xs flex items-center gap-1 whitespace-nowrap shrink-0 transition">
+        <span>+ Master Activity</span>
+      </button>
+
       <button id="addActivityBtn" type="button" class="editor-only px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shadow-xs flex items-center gap-1 whitespace-nowrap shrink-0 transition">
         <span>+ Tambah Aktivitas</span>
       </button>
 
       <input id="searchInput" type="text" placeholder="Cari aktivitas / ID..." class="w-32 xl:w-36 px-2 py-1 text-[11px] bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-indigo-500 shrink-0" />
 
-      <select id="sectionFilter" class="max-w-[145px] xl:max-w-[165px] px-2 py-1 text-[11px] bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-indigo-500 shrink-0">
-        <option value="ALL">Semua Section / Paket</option>
+      <select id="sectionFilter" class="max-w-[155px] xl:max-w-[175px] px-2 py-1 text-[11px] bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-indigo-500 shrink-0">
+        <option value="ALL">Semua Master Activity</option>
       </select>
 
       <select id="picFilter" class="max-w-[135px] xl:max-w-[155px] px-2 py-1 text-[11px] bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-indigo-500 shrink-0">
@@ -1746,7 +1750,7 @@
                 <input id="tmId" type="text" required value="${escapeHtml(defaultId)}" class="w-full px-3 py-1.5 border rounded-xl font-mono font-semibold" />
               </div>
               <div class="sm:col-span-2">
-                <label class="block font-semibold mb-1">Section / Component</label>
+                <label class="block font-semibold mb-1">Master Activity</label>
                 <select id="tmSection" class="w-full px-3 py-1.5 border rounded-xl">
                   ${sc.sections
                     .map(
@@ -1791,8 +1795,8 @@
                 <input id="tmDays" type="number" min="1" required value="${defaultDays}" class="w-full px-3 py-1.5 border rounded-xl font-mono font-semibold" />
               </div>
               <div>
-                <label class="block font-semibold mb-1">Perkiraan Selesai</label>
-                <div id="tmEndPreview" class="w-full px-3 py-1.5 border rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-slate-600 dark:text-slate-300">-</div>
+                <label class="block font-semibold mb-1">Tanggal Selesai</label>
+                <input id="tmEnd" type="date" required value="${escapeHtml(formatISO(calcEndDate(defaultStart, defaultDays)))}" class="w-full px-3 py-1.5 border rounded-xl font-mono" />
               </div>
             </div>
 
@@ -1872,17 +1876,19 @@
 
         const inpStart = document.getElementById("tmStart");
         const inpDays = document.getElementById("tmDays");
-        const endPreview = document.getElementById("tmEndPreview");
+        const inpEnd = document.getElementById("tmEnd");
         const inpIdr = document.getElementById("tmBudgetIdr");
         const inpUsd = document.getElementById("tmBudgetUsd");
         const selMode = document.getElementById("tmAllocMode");
         const inpDailyIdr = document.getElementById("tmDailyIdr");
         const inpDailyUsd = document.getElementById("tmDailyUsd");
 
-        function updateEndPreviewAndGrids() {
+        function updateEndPreviewAndGrids(syncEndFromDays = true) {
           const sIso = formatISO(snapWorkDay(parseDate(inpStart.value)));
           const hk = Math.max(1, parseInt(inpDays.value, 10) || 1);
-          endPreview.textContent = formatShortID(formatISO(calcEndDate(sIso, hk)));
+          if (syncEndFromDays) {
+            inpEnd.value = formatISO(calcEndDate(sIso, hk));
+          }
 
           const tempTask = { start: sIso, days: hk, budgetIdr: Number(inpIdr.value) || 0, allocMode: "prorata" };
           const activeMonths = getTaskActiveMonths(tempTask);
@@ -1928,13 +1934,33 @@
           });
         }
 
-        updateEndPreviewAndGrids();
-        inpStart.onchange = updateEndPreviewAndGrids;
+        updateEndPreviewAndGrids(true);
+        inpStart.onchange = () => updateEndPreviewAndGrids(true);
         inpDays.oninput = () => {
-          updateEndPreviewAndGrids();
+          updateEndPreviewAndGrids(true);
           if (selMode.value === "daily") {
             const hk = Math.max(1, parseInt(inpDays.value, 10) || 1);
             const totalIdr = (Number(inpDailyIdr.value) || 0) * hk;
+            inpIdr.value = Math.round(totalIdr);
+            inpUsd.value = (totalIdr / rate).toFixed(2);
+          }
+        };
+        inpEnd.onchange = () => {
+          const sIso = formatISO(snapWorkDay(parseDate(inpStart.value)));
+          const rawEndIso = inpEnd.value;
+          if (!rawEndIso) return;
+          const endDt = parseDate(rawEndIso);
+          const startDt = parseDate(sIso);
+          if (endDt < startDt) {
+            showToast("Tanggal selesai tidak boleh sebelum tanggal mulai.", "error");
+            inpEnd.value = formatISO(calcEndDate(sIso, Math.max(1, parseInt(inpDays.value, 10) || 1)));
+            return;
+          }
+          const newHk = Math.max(1, calcWorkingDaysBetween(sIso, rawEndIso));
+          inpDays.value = newHk;
+          updateEndPreviewAndGrids(false);
+          if (selMode.value === "daily") {
+            const totalIdr = (Number(inpDailyIdr.value) || 0) * newHk;
             inpIdr.value = Math.round(totalIdr);
             inpUsd.value = (totalIdr / rate).toFixed(2);
           }
@@ -2052,68 +2078,141 @@
 
           recordUndo();
 
-          const payload = {
-            id: newId,
-            sectionId: document.getElementById("tmSection").value,
-            parentId: existing ? existing.parentId : parentTask ? parentTask.id : undefined,
-            name: nameVal,
-            pic: document.getElementById("tmPic").value.trim() || "CPMU / PIU",
-            start: formatISO(snapWorkDay(parseDate(inpStart.value))),
-            days: daysVal,
-            budgetIdr: finalBudgetIdr,
-            allocMode,
-            manualDailyIdr: dailyIdrVal,
-            manualMonthly: { ...initManualMonthly },
-            manualYearly: { ...initManualYearly },
-            categoryId: document.getElementById("tmCategory").value,
-            deps: collectedDeps,
-            hidden: existing ? Boolean(existing.hidden) : false,
-            notes: existing ? existing.notes || "" : ""
-          };
-
-          // Auto-adjust lag if start date was manually changed without editing lag inputs
-          if (existing && existing.start !== payload.start && payload.deps.length > 0) {
-            const prevDepsById = new Map((existing.deps || []).map((d) => [d.id, d]));
-            const lagsUnchanged = payload.deps.every((d) => {
-              const oldD = prevDepsById.get(d.id);
-              return oldD && oldD.type === d.type && Number(oldD.lag) === Number(d.lag);
-            });
-            if (lagsUnchanged) {
-              adjustDependencyLagsForManualStart(payload, sc.tasks);
-            }
-          }
+          const sIso = formatISO(snapWorkDay(parseDate(inpStart.value)));
+          const sectionVal = document.getElementById("tmSection").value;
+          const picVal = document.getElementById("tmPic").value.trim() || "CPMU / PIU";
+          const catVal = document.getElementById("tmCategory").value;
 
           if (existing) {
             const oldId = existing.id;
-            Object.assign(existing, payload);
+            const startChanged = existing.start !== sIso;
+            existing.id = newId;
+            existing.sectionId = sectionVal;
+            existing.name = nameVal;
+            existing.pic = picVal;
+            existing.categoryId = catVal;
+            existing.start = sIso;
+            existing.days = daysVal;
+            existing.budgetIdr = finalBudgetIdr;
+            existing.allocMode = allocMode;
+            existing.manualDailyIdr = dailyIdrVal;
+            existing.manualMonthly = cloneDeep(initManualMonthly);
+            existing.manualYearly = cloneDeep(initManualYearly);
+            existing.deps = collectedDeps;
+
             if (oldId !== newId) {
               sc.tasks.forEach((t) => {
                 if (t.parentId === oldId) t.parentId = newId;
-                t.deps.forEach((d) => {
+                (t.deps || []).forEach((d) => {
                   if (d.id === oldId) d.id = newId;
                 });
               });
             }
-          } else if (parentTask) {
-            const parentIdx = sc.tasks.findIndex((t) => t.id === parentTask.id);
-            const desc = getTaskDescendants(parentTask.id, sc.tasks);
-            const insertPos = parentIdx + 1 + desc.length;
-            sc.tasks.splice(insertPos, 0, payload);
+            if (startChanged) {
+              adjustDependencyLagsForManualStart(existing, sc.tasks);
+            }
           } else {
-            sc.tasks.push(payload);
+            const created = normalizeTask(
+              {
+                id: newId,
+                sectionId: sectionVal,
+                parentId: parentTask ? parentTask.id : undefined,
+                name: nameVal,
+                pic: picVal,
+                categoryId: catVal,
+                start: sIso,
+                days: daysVal,
+                budgetIdr: finalBudgetIdr,
+                allocMode,
+                manualDailyIdr: dailyIdrVal,
+                manualMonthly: cloneDeep(initManualMonthly),
+                manualYearly: cloneDeep(initManualYearly),
+                deps: collectedDeps,
+                hidden: false
+              },
+              sectionVal
+            );
+
+            if (parentTask) {
+              const pIdx = sc.tasks.findIndex((t) => t.id === parentTask.id);
+              const descCount = getTaskDescendants(parentTask.id, sc.tasks).length;
+              sc.tasks.splice(pIdx + 1 + descCount, 0, created);
+            } else {
+              sc.tasks.push(created);
+            }
           }
 
           recalculateSchedule(state.autoCascade);
           renderAll();
           scheduleCloudSave();
           closeModal();
-          showToast(existing ? `Aktivitas ${newId} diperbarui.` : `Aktivitas ${newId} ditambahkan.`, "success");
+          showToast(existing ? `Aktivitas "${newId}" diperbarui.` : `Aktivitas "${newId}" ditambahkan.`, "success");
         };
       }
 
-      // =========================================================================
-      // 9. COMPONENT / ACTIVITY / SUB-ACTIVITY DUPLICATE & DELETE HELPERS
-      // =========================================================================
+      function openMasterActivityModal(sectionId = null) {
+        if (!checkEditable()) return;
+        const sc = getActiveScenario();
+        const existing = sectionId ? sc.sections.find((s) => s.id === sectionId) : null;
+        const defaultCode = existing ? existing.code : `${sc.sections.length + 1}.`;
+        const defaultTitle = existing ? existing.title : "";
+
+        openModal(
+          `
+          <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold">${existing ? "Edit Master Activity" : "Tambah Master Activity Baru"}</h3>
+              <p class="text-[11px] text-slate-500">Atur kode dan judul kelompok Master Activity.</p>
+            </div>
+            <button type="button" id="closeModalX" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+          </div>
+          <form id="masterActForm" class="p-5 space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-semibold mb-1">Kode</label>
+                <input id="maCodeInp" type="text" required value="${escapeHtml(defaultCode)}" placeholder="4." class="w-full px-3 py-1.5 border rounded-xl font-mono font-bold" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block font-semibold mb-1">Judul Master Activity</label>
+                <input id="maTitleInp" type="text" required value="${escapeHtml(defaultTitle)}" placeholder="Contoh: Component 3: Monitoring & Evaluation" class="w-full px-3 py-1.5 border rounded-xl" autofocus />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="cancelModalBtn" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Batal</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">${existing ? "Simpan Perubahan" : "Tambah Master Activity"}</button>
+            </div>
+          </form>
+          `,
+          "max-w-lg"
+        );
+
+        document.getElementById("closeModalX").onclick = closeModal;
+        document.getElementById("cancelModalBtn").onclick = closeModal;
+        document.getElementById("masterActForm").onsubmit = (e) => {
+          e.preventDefault();
+          const codeVal = document.getElementById("maCodeInp").value.trim();
+          const titleVal = document.getElementById("maTitleInp").value.trim();
+          if (!codeVal || !titleVal) return;
+
+          recordUndo();
+          if (existing) {
+            existing.code = codeVal;
+            existing.title = titleVal;
+          } else {
+            sc.sections.push({
+              id: `SEC-${Date.now().toString().slice(-4)}`,
+              code: codeVal,
+              title: titleVal,
+              collapsed: false
+            });
+          }
+          renderAll();
+          scheduleCloudSave();
+          closeModal();
+          showToast(existing ? "Master Activity berhasil diperbarui." : "Master Activity baru berhasil ditambahkan.", "success");
+        };
+      }
+
       function duplicateSection(sectionId) {
         if (!checkEditable()) return;
         const sc = getActiveScenario();
@@ -2156,14 +2255,14 @@
         recalculateSchedule(state.autoCascade);
         renderAll();
         scheduleCloudSave();
-        showToast(`Component "${origSec.title}" berhasil diduplikat.`, "success");
+        showToast(`Master Activity "${origSec.title}" berhasil diduplikat.`, "success");
       }
 
       function deleteSection(sectionId) {
         if (!checkEditable()) return;
         const sc = getActiveScenario();
         if (sc.sections.length <= 1) {
-          showToast("Minimal harus terdapat 1 Component / Section aktif.", "error");
+          showToast("Minimal harus terdapat 1 Master Activity aktif.", "error");
           return;
         }
         const sec = sc.sections.find((s) => s.id === sectionId);
@@ -2180,7 +2279,7 @@
         recalculateSchedule(state.autoCascade);
         renderAll();
         scheduleCloudSave();
-        showToast(`Component "${sec.title}" dihapus (klik ↺ untuk Undo).`, "info");
+        showToast(`Master Activity "${sec.title}" dihapus (klik ↺ untuk Undo).`, "info");
       }
 
       function duplicateTaskSubtree(taskId) {
@@ -2348,7 +2447,7 @@
               <table id="cashflowRecapTable" class="w-full border-collapse text-right font-mono tabular-nums">
                 <thead>
                   <tr class="bg-slate-100 dark:bg-slate-800 border-b border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">
-                    <th class="text-left p-2.5 font-sans font-bold sticky left-0 bg-slate-100 dark:bg-slate-800 min-w-[230px]">Component / Section</th>
+                    <th class="text-left p-2.5 font-sans font-bold sticky left-0 bg-slate-100 dark:bg-slate-800 min-w-[230px]">Master Activity</th>
                     ${periods.map((p) => `<th class="p-2.5 whitespace-nowrap">${cashflowGranularity === "yearly" ? "TA " + p : p}</th>`).join("")}
                     <th class="p-2.5 font-bold text-indigo-700 dark:text-indigo-300 whitespace-nowrap">Total Anggaran</th>
                   </tr>
@@ -2681,7 +2780,7 @@
         const secSel = document.getElementById("sectionFilter");
         const prevSec = state.sectionFilter;
         secSel.innerHTML =
-          `<option value="ALL">Semua Section / Paket</option>` +
+          `<option value="ALL">Semua Master Activity</option>` +
           sc.sections.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.code)} ${escapeHtml(s.title)}</option>`).join("");
         secSel.value = sc.sections.some((s) => s.id === prevSec) ? prevSec : "ALL";
 
@@ -2778,7 +2877,7 @@
           ${vc.id ? `<div class="w-16 shrink-0 px-1.5">ID</div>` : ""}
           ${vc.name ? `<div class="min-w-[220px] flex-1 px-2">AKTIVITAS / PAKET</div>` : ""}
           ${vc.start ? `<div class="w-[108px] shrink-0 px-1.5">MULAI</div>` : ""}
-          ${vc.end ? `<div class="w-[96px] shrink-0 px-1.5">SELESAI</div>` : ""}
+          ${vc.end ? `<div class="w-[108px] shrink-0 px-1.5">SELESAI</div>` : ""}
           ${vc.days ? `<div class="w-[68px] shrink-0 px-1.5 text-center text-indigo-600">HARI KERJA</div>` : ""}
           ${vc.budget ? `<div class="w-[116px] shrink-0 px-2 text-right text-emerald-700">ANGGARAN (${state.currencyMode})</div>` : ""}
           ${vc.pic ? `<div class="w-[125px] shrink-0 px-2">UNIT / PIC</div>` : ""}
@@ -2800,12 +2899,13 @@
                   <span class="text-[10px] w-3.5 text-slate-500">${sec.collapsed ? "▶" : "▼"}</span>
                   <span class="truncate">${escapeHtml(sec.code)} ${escapeHtml(sec.title)}</span>
                 </button>
-                <div class="flex items-center gap-2 shrink-0 ml-2">
+                <div class="flex items-center gap-1.5 shrink-0 ml-2">
                   <span class="hidden sm:inline font-mono text-[11px] font-normal text-slate-500">${dateRangeLabel}</span>
                   <span class="font-mono text-[11px] text-emerald-700 dark:text-emerald-400">${formatCurrencyShort(r.secBudget)}</span>
-                  <button type="button" data-add-sec-task="${escapeHtml(sec.id)}" class="px-1.5 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-700 text-[10px] font-bold" title="Tambah Aktivitas di Component ini">+ Sub</button>
-                  <button type="button" data-dup-sec="${escapeHtml(sec.id)}" class="px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px]" title="Duplikat Component">⧉</button>
-                  <button type="button" data-del-sec="${escapeHtml(sec.id)}" class="px-1.5 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px]" title="Hapus Component">🗑</button>
+                  <button type="button" data-edit-sec="${escapeHtml(sec.id)}" class="px-1.5 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px]" title="Edit Judul Master Activity">✎</button>
+                  <button type="button" data-add-sec-task="${escapeHtml(sec.id)}" class="px-1.5 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-700 text-[10px] font-bold" title="Tambah Aktivitas di Master Activity ini">+ Sub</button>
+                  <button type="button" data-dup-sec="${escapeHtml(sec.id)}" class="px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px]" title="Duplikat Master Activity">⧉</button>
+                  <button type="button" data-del-sec="${escapeHtml(sec.id)}" class="px-1.5 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px]" title="Hapus Master Activity">🗑</button>
                 </div>
               </div>
             `);
@@ -2840,7 +2940,17 @@
                       </div>`
                     : ""
                 }
-                ${vc.end ? `<div class="w-[96px] shrink-0 px-1.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">${formatShortID(endIso)}</div>` : ""}
+                ${
+                  vc.end
+                    ? `<div class="w-[108px] shrink-0 px-1">
+                        ${
+                          isParent
+                            ? `<span class="font-mono text-[11px] text-slate-500 px-1">${formatShortID(endIso)}</span>`
+                            : `<input type="date" data-inp-end="${escapeHtml(t.id)}" value="${escapeHtml(endIso)}" ${state.editorLocked ? "disabled" : ""} class="w-full px-1 py-0.5 border border-slate-200 rounded font-mono text-[11px]" />`
+                        }
+                      </div>`
+                    : ""
+                }
                 ${
                   vc.days
                     ? `<div class="w-[68px] shrink-0 px-1">
@@ -2885,7 +2995,9 @@
             }
           };
         });
-
+        tableBody.querySelectorAll("[data-edit-sec]").forEach((btn) => {
+          btn.onclick = () => openMasterActivityModal(btn.dataset.editSec);
+        });
         tableBody.querySelectorAll("[data-add-sec-task]").forEach((btn) => {
           btn.onclick = () => openTaskModal(null, btn.dataset.addSecTask, null);
         });
@@ -2935,6 +3047,29 @@
               recordUndo();
               t.start = formatISO(snapWorkDay(parseDate(e.target.value)));
               adjustDependencyLagsForManualStart(t, sc.tasks);
+              recalculateSchedule(state.autoCascade);
+              renderAll();
+              scheduleCloudSave();
+            }
+          };
+        });
+
+        // Two-way End Date input (recalculates Working Days / HK)
+        tableBody.querySelectorAll("input[data-inp-end]").forEach((inp) => {
+          inp.onchange = (e) => {
+            if (!checkEditable()) return;
+            const id = inp.getAttribute("data-inp-end");
+            const t = sc.tasks.find((item) => item.id === id);
+            if (t && e.target.value) {
+              const newEndDt = parseDate(e.target.value);
+              const startDt = parseDate(t.start);
+              if (newEndDt < startDt) {
+                showToast("Tanggal selesai tidak boleh lebih awal dari tanggal mulai.", "error");
+                renderAll();
+                return;
+              }
+              recordUndo();
+              t.days = Math.max(1, calcWorkingDaysBetween(t.start, e.target.value));
               recalculateSchedule(state.autoCascade);
               renderAll();
               scheduleCloudSave();
@@ -3018,6 +3153,7 @@
           // Week / Day zoom: Top row displays Month + Year, bottom row displays Week details
           const monthHeaderCells = [];
           const mCur = new Date(tl.startDate.getFullYear(), tl.startDate.getMonth(), 1, 12, 0, 0);
+          let mAltIdx = 0;
           while (mCur <= tl.endDate) {
             const yr = mCur.getFullYear();
             const m = mCur.getMonth();
@@ -3028,9 +3164,11 @@
             const spanDays = Math.max(0, diffDays(effStart, effEnd) + 1);
             const mWidth = Math.round(spanDays * tl.pxPerDay);
             if (mWidth > 0) {
+              const mBg = mAltIdx % 2 === 0 ? "bg-slate-100/90 dark:bg-slate-800/80" : "bg-indigo-50/70 dark:bg-indigo-950/40";
               monthHeaderCells.push(
-                `<div style="width:${mWidth}px" class="shrink-0 border-r border-slate-200 dark:border-slate-700 h-[25px] px-2 flex items-center justify-center text-[11px] font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap overflow-hidden">${monthNames[m]} ${yr}</div>`
+                `<div style="width:${mWidth}px" class="shrink-0 border-r-2 border-slate-300 dark:border-slate-600 ${mBg} h-[25px] px-2 flex items-center justify-center text-[11px] font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap overflow-hidden">${monthNames[m]} ${yr}</div>`
               );
+              mAltIdx += 1;
             }
             mCur.setMonth(mCur.getMonth() + 1);
           }
@@ -3039,15 +3177,18 @@
           const gridCols = [];
           const curD = new Date(tl.startDate.getFullYear(), tl.startDate.getMonth(), tl.startDate.getDate(), 12, 0, 0);
           let dayIdx = 0;
+          let weekIdx = 0;
 
           while (dayIdx < tl.totalDays) {
             const dow = curD.getDay();
             const isMonday = dow === 1;
+            const isFirstOfMonth = curD.getDate() === 1;
             const isWknd = dow === 0 || dow === 6;
             const w = tl.pxPerDay;
             const leftPx = Math.round(dayIdx * tl.pxPerDay);
 
             if (isMonday || dayIdx === 0) {
+              weekIdx += 1;
               const daysUntilSun = dow === 0 ? 0 : 7 - dow;
               const spanDays = Math.min(daysUntilSun + 1, tl.totalDays - dayIdx);
               const wkEnd = new Date(curD.getTime());
@@ -3056,16 +3197,23 @@
                 curD.getMonth() === wkEnd.getMonth()
                   ? `W (${pad2(curD.getDate())}–${pad2(wkEnd.getDate())} ${monthNames[curD.getMonth()]})`
                   : `W (${pad2(curD.getDate())} ${monthNames[curD.getMonth()]}–${pad2(wkEnd.getDate())} ${monthNames[wkEnd.getMonth()]})`;
+              const wkHdrBg = weekIdx % 2 === 0 ? "bg-white/80 dark:bg-slate-900/60" : "bg-slate-100/80 dark:bg-slate-800/60";
 
               weekHeaderCells.push(
-                `<div style="left:${leftPx}px; width:${Math.round(w * spanDays)}px" class="absolute top-0 h-[27px] border-l border-slate-300 dark:border-slate-700 px-1.5 flex items-center text-[10px] font-mono font-semibold text-indigo-700 dark:text-indigo-300 whitespace-nowrap overflow-hidden">${wkLabel}</div>`
+                `<div style="left:${leftPx}px; width:${Math.round(w * spanDays)}px" class="absolute top-0 h-[27px] border-l-2 border-slate-300 dark:border-slate-600 ${wkHdrBg} px-1.5 flex items-center text-[10px] font-mono font-semibold text-indigo-700 dark:text-indigo-300 whitespace-nowrap overflow-hidden">${wkLabel}</div>`
               );
             }
 
-            const borderClass = isMonday
+            const borderClass = isFirstOfMonth
+              ? "border-l-[2.5px] border-slate-400 dark:border-slate-500"
+              : isMonday
               ? "border-l-2 border-indigo-300 dark:border-indigo-700/80"
-              : "border-l border-slate-200/70 dark:border-slate-800/70";
-            const bgClass = isWknd ? "bg-slate-200/45 dark:bg-slate-800/55" : "";
+              : "border-l border-slate-200/75 dark:border-slate-800/75";
+            const bgClass = isWknd
+              ? "bg-slate-200/60 dark:bg-slate-800/70"
+              : weekIdx % 2 === 0
+              ? "bg-white/65 dark:bg-slate-900/35"
+              : "bg-sky-50/45 dark:bg-slate-800/30";
 
             gridCols.push(
               `<div style="left:${leftPx}px; width:${Math.ceil(w)}px; height:${totalHeight}px" class="absolute top-0 ${borderClass} ${bgClass}"></div>`
@@ -3076,17 +3224,18 @@
           }
 
           ganttHeader.innerHTML = `
-            <div class="flex border-b border-slate-200 dark:border-slate-700">${monthHeaderCells.join("")}</div>
+            <div class="flex border-b border-slate-300 dark:border-slate-600">${monthHeaderCells.join("")}</div>
             <div class="relative h-[27px] overflow-hidden">${weekHeaderCells.join("")}</div>
           `;
           ganttGridBg.innerHTML = gridCols.join("");
         } else if (state.zoomLevel === "quarter") {
-          // Quarter zoom: Top row TA YYYY, bottom row Q1, Q2, Q3, Q4
+          // Quarter zoom: Top row TA YYYY, bottom row Q1, Q2, Q3, Q4 with distinct alternating shading & borders
           const yearCells = [];
           const qCells = [];
           const gridCols = [];
           const startYear = tl.startDate.getFullYear();
           const endYear = tl.endDate.getFullYear();
+          let qColIdx = 0;
 
           for (let yr = startYear; yr <= endYear; yr++) {
             const yStart = new Date(yr, 0, 1, 12, 0, 0);
@@ -3094,9 +3243,10 @@
             const effYStart = yStart < tl.startDate ? tl.startDate : yStart;
             const effYEnd = yEnd > tl.endDate ? tl.endDate : yEnd;
             const yWidth = Math.round((diffDays(effYStart, effYEnd) + 1) * tl.pxPerDay);
+            const yrBg = (yr - startYear) % 2 === 0 ? "bg-slate-100 dark:bg-slate-800/90" : "bg-indigo-50/80 dark:bg-indigo-950/50";
             if (yWidth > 0) {
               yearCells.push(
-                `<div style="width:${yWidth}px" class="shrink-0 border-r border-slate-200 dark:border-slate-700 h-[25px] px-2 flex items-center justify-center text-[11px] font-bold text-slate-700 dark:text-slate-200">TA ${yr}</div>`
+                `<div style="width:${yWidth}px" class="shrink-0 border-r-2 border-slate-400 dark:border-slate-600 ${yrBg} h-[25px] px-2 flex items-center justify-center text-[11px] font-bold text-slate-800 dark:text-slate-100">TA ${yr}</div>`
               );
             }
 
@@ -3108,28 +3258,36 @@
               const effQEnd = qEnd > tl.endDate ? tl.endDate : qEnd;
               const qWidth = Math.round((diffDays(effQStart, effQEnd) + 1) * tl.pxPerDay);
               if (qWidth > 0) {
+                const isYearBoundary = q === 3;
+                const borderStyle = isYearBoundary
+                  ? "border-r-2 border-slate-400 dark:border-slate-600"
+                  : "border-r border-slate-300 dark:border-slate-700";
+                const colTint = qColIdx % 2 === 0 ? "bg-white/75 dark:bg-slate-900/35" : "bg-slate-100/75 dark:bg-slate-800/45";
+                const hdrTint = qColIdx % 2 === 0 ? "bg-white dark:bg-slate-900/70" : "bg-slate-100/90 dark:bg-slate-800/70";
                 qCells.push(
-                  `<div style="width:${qWidth}px" class="shrink-0 border-r border-slate-200 dark:border-slate-700 h-[27px] flex items-center justify-center text-[11px] font-bold text-indigo-700 dark:text-indigo-300">Q${q + 1}</div>`
+                  `<div style="width:${qWidth}px" class="shrink-0 ${borderStyle} ${hdrTint} h-[27px] flex items-center justify-center text-[11px] font-bold text-indigo-700 dark:text-indigo-300">Q${q + 1}</div>`
                 );
                 gridCols.push(
-                  `<div style="width:${qWidth}px; height:${totalHeight}px" class="shrink-0 border-r border-slate-200/80 dark:border-slate-800/80"></div>`
+                  `<div style="width:${qWidth}px; height:${totalHeight}px" class="shrink-0 ${borderStyle} ${colTint}"></div>`
                 );
+                qColIdx += 1;
               }
             }
           }
 
           ganttHeader.innerHTML = `
-            <div class="flex border-b border-slate-200 dark:border-slate-700">${yearCells.join("")}</div>
+            <div class="flex border-b border-slate-300 dark:border-slate-600">${yearCells.join("")}</div>
             <div class="flex">${qCells.join("")}</div>
           `;
           ganttGridBg.innerHTML = `<div class="flex h-full">${gridCols.join("")}</div>`;
         } else {
-          // Month zoom: Top row TA YYYY, bottom row Jan..Des
+          // Month zoom: Top row TA YYYY, bottom row Jan..Des with distinct alternating column shading & border weights
           const yearCells = [];
           const monthCells = [];
           const gridCols = [];
           const startYear = tl.startDate.getFullYear();
           const endYear = tl.endDate.getFullYear();
+          let mColIdx = 0;
 
           for (let yr = startYear; yr <= endYear; yr++) {
             const yStart = new Date(yr, 0, 1, 12, 0, 0);
@@ -3137,9 +3295,10 @@
             const effYStart = yStart < tl.startDate ? tl.startDate : yStart;
             const effYEnd = yEnd > tl.endDate ? tl.endDate : yEnd;
             const yWidth = Math.round((diffDays(effYStart, effYEnd) + 1) * tl.pxPerDay);
+            const yrBg = (yr - startYear) % 2 === 0 ? "bg-slate-100 dark:bg-slate-800/90" : "bg-indigo-50/80 dark:bg-indigo-950/50";
             if (yWidth > 0) {
               yearCells.push(
-                `<div style="width:${yWidth}px" class="shrink-0 border-r border-slate-200 dark:border-slate-700 h-[25px] px-2 flex items-center justify-center text-[11px] font-bold text-slate-700 dark:text-slate-200">TA ${yr}</div>`
+                `<div style="width:${yWidth}px" class="shrink-0 border-r-2 border-slate-400 dark:border-slate-600 ${yrBg} h-[25px] px-2 flex items-center justify-center text-[11px] font-bold text-slate-800 dark:text-slate-100">TA ${yr}</div>`
               );
             }
 
@@ -3151,18 +3310,28 @@
               const effMEnd = mEnd > tl.endDate ? tl.endDate : mEnd;
               const mWidth = Math.round((diffDays(effMStart, effMEnd) + 1) * tl.pxPerDay);
               if (mWidth > 0) {
+                const isYearEnd = m === 11;
+                const isQuarterEnd = m === 2 || m === 5 || m === 8;
+                const borderStyle = isYearEnd
+                  ? "border-r-2 border-slate-400 dark:border-slate-500"
+                  : isQuarterEnd
+                  ? "border-r-[1.5px] border-slate-300 dark:border-slate-600"
+                  : "border-r border-slate-200/90 dark:border-slate-800/90";
+                const colTint = mColIdx % 2 === 0 ? "bg-white/75 dark:bg-slate-900/35" : "bg-slate-100/75 dark:bg-slate-800/45";
+                const hdrTint = mColIdx % 2 === 0 ? "bg-white dark:bg-slate-900/70" : "bg-slate-100/90 dark:bg-slate-800/70";
                 monthCells.push(
-                  `<div style="width:${mWidth}px" class="shrink-0 border-r border-slate-200 dark:border-slate-700 h-[27px] flex items-center justify-center text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">${monthNames[m]}</div>`
+                  `<div style="width:${mWidth}px" class="shrink-0 ${borderStyle} ${hdrTint} h-[27px] flex items-center justify-center text-[10.5px] font-semibold text-slate-600 dark:text-slate-300">${monthNames[m]}</div>`
                 );
                 gridCols.push(
-                  `<div style="width:${mWidth}px; height:${totalHeight}px" class="shrink-0 border-r border-slate-200/70 dark:border-slate-800/70"></div>`
+                  `<div style="width:${mWidth}px; height:${totalHeight}px" class="shrink-0 ${borderStyle} ${colTint}"></div>`
                 );
+                mColIdx += 1;
               }
             }
           }
 
           ganttHeader.innerHTML = `
-            <div class="flex border-b border-slate-200 dark:border-slate-700">${yearCells.join("")}</div>
+            <div class="flex border-b border-slate-300 dark:border-slate-600">${yearCells.join("")}</div>
             <div class="flex">${monthCells.join("")}</div>
           `;
           ganttGridBg.innerHTML = `<div class="flex h-full">${gridCols.join("")}</div>`;
@@ -3204,6 +3373,7 @@
             barCoordsMap.set(t.id, { x1, x2, y: rowIdx * ROW_HEIGHT + ROW_HEIGHT / 2 });
 
             const barLabel = width > 82 ? `${t.id} • ${t.days} HK` : `${t.id}`;
+            const rightSideLabel = `${t.id} - ${t.name} / ${t.pic}`;
             const handlesHtml =
               !state.editorLocked && !r.hasChildren
                 ? `<div class="gantt-resize-handle left" data-resize-left="${escapeHtml(t.id)}"></div>
@@ -3212,10 +3382,10 @@
 
             ganttRowsHtml.push(`
               <div style="height:${ROW_HEIGHT}px" class="relative border-b border-slate-100 dark:border-slate-800/70">
-                <div data-gantt-bar="${escapeHtml(t.id)}" style="left:${x1}px; width:${width}px; background-color:${escapeHtml(cat.color)}" class="gantt-bar ${state.editorLocked || r.hasChildren ? "readonly" : ""}" title="${escapeHtml(t.id)}: ${escapeHtml(t.name)} (${t.days} HK)">
+                <div data-gantt-bar="${escapeHtml(t.id)}" style="left:${x1}px; width:${width}px; background-color:${escapeHtml(cat.color)}" class="gantt-bar ${state.editorLocked || r.hasChildren ? "readonly" : ""}" title="${escapeHtml(rightSideLabel)} (${t.days} HK)">
                   ${handlesHtml}
                   <span class="truncate pointer-events-none">${escapeHtml(barLabel)}</span>
-                  <span style="left:calc(100% + 8px)" class="absolute text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap pointer-events-none">${escapeHtml(t.pic)}</span>
+                  <span style="left:calc(100% + 8px)" class="absolute text-[11px] font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap pointer-events-none">${escapeHtml(rightSideLabel)}</span>
                 </div>
               </div>
             `);
@@ -3557,7 +3727,10 @@
         };
 
         document.getElementById("pinSettingsBtn").onclick = () => openPinModal("change");
-        document.getElementById("cloudInfoBtn").onclick = openCloudInfoModal;
+        const cloudBtn = document.getElementById("cloudInfoBtn");
+        if (cloudBtn) cloudBtn.onclick = openCloudInfoModal;
+        document.getElementById("cloudStatusBadge").style.cursor = "pointer";
+        document.getElementById("cloudStatusBadge").onclick = openCloudInfoModal;
 
         document.getElementById("scenarioSelect").onchange = (e) => {
           state.activeScenario = e.target.value;
@@ -3571,17 +3744,59 @@
 
         document.getElementById("saveScenarioAsBtn").onclick = openSaveScenarioAsModal;
 
-        document.getElementById("simDelayBtn").onclick = () => {
-          if (!checkEditable()) return;
-          const sc = getActiveScenario();
-          const firstTask = sc.tasks.find((t) => !t.parentId && !t.hidden);
-          if (!firstTask) return;
-          recordUndo();
-          firstTask.start = formatISO(shiftWorkDays(parseDate(firstTask.start), 20));
-          recalculateSchedule(true);
+        document.getElementById("loadScenarioBtn").onclick = async () => {
+          const targetScen = document.getElementById("scenarioSelect").value || state.activeScenario;
+          state.activeScenario = targetScen;
+          if (window.__OLIFS_FIREBASE__) {
+            try {
+              const remote = await window.__OLIFS_FIREBASE__.loadScenario(targetScen);
+              if (remote && Array.isArray(remote.tasks)) {
+                isApplyingRemote = true;
+                const secs = Array.isArray(remote.sections) && remote.sections.length ? remote.sections : cloneDeep(SEED_SECTIONS);
+                state.scenarios[targetScen] = {
+                  sections: secs,
+                  tasks: remote.tasks.map((t) => normalizeTask(t, secs[0].id)),
+                  colorCategories:
+                    Array.isArray(remote.colorCategories) && remote.colorCategories.length
+                      ? remote.colorCategories
+                      : cloneDeep(DEFAULT_COLOR_CATEGORIES),
+                  usdRate: Number(remote.usdRate) > 0 ? Number(remote.usdRate) : DEFAULT_USD_RATE
+                };
+                isApplyingRemote = false;
+                recalculateSchedule(state.autoCascade);
+                persistLocalState();
+                renderAll();
+                window.__OLIFS_FIREBASE__.subscribeScenario(targetScen);
+                showToast(`Skenario "${targetScen}" berhasil dimuat dari Cloud.`, "success");
+                return;
+              }
+            } catch (err) {
+              isApplyingRemote = false;
+            }
+          }
+          recalculateSchedule(state.autoCascade);
+          persistLocalState();
           renderAll();
-          scheduleCloudSave();
-          showToast("Simulasi delay +20 HK diterapkan pada jalur dependensi.", "info");
+          showToast(`Skenario "${targetScen}" dimuat dari penyimpanan lokal.`, "success");
+        };
+
+        document.getElementById("deleteScenarioBtn").onclick = () => {
+          if (!checkEditable()) return;
+          const keys = Object.keys(state.scenarios);
+          if (keys.length <= 1) {
+            showToast("Minimal harus menyisakan 1 skenario aktif.", "error");
+            return;
+          }
+          const targetScen = state.activeScenario;
+          delete state.scenarios[targetScen];
+          state.activeScenario = Object.keys(state.scenarios)[0];
+          recalculateSchedule(state.autoCascade);
+          persistLocalState();
+          renderAll();
+          if (window.__OLIFS_FIREBASE__) {
+            window.__OLIFS_FIREBASE__.subscribeScenario(state.activeScenario);
+          }
+          showToast(`Skenario "${targetScen}" berhasil dihapus.`, "info");
         };
 
         document.getElementById("exportJsonBtn").onclick = exportJsonFile;
@@ -3623,6 +3838,7 @@
         document.getElementById("undoBtn").onclick = performUndo;
 
         // Secondary Toolbar Controls
+        document.getElementById("addMasterActivityBtn").onclick = () => openMasterActivityModal(null);
         document.getElementById("addActivityBtn").onclick = () => openTaskModal(null, "SEC-1", null);
         document.getElementById("searchInput").oninput = (e) => {
           state.searchQuery = e.target.value;
