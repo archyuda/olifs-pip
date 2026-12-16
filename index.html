@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    /* Base Typography & Scrollbars */
     body {
       font-family: 'Inter', sans-serif;
     }
@@ -29,18 +30,36 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
+
+    /* Timeline Grid Lines */
     .gantt-grid-bg {
       background-image: linear-gradient(to right, rgba(203, 213, 225, 0.35) 1px, transparent 1px);
     }
-    #ganttGridLines { --gd: rgba(203, 213, 225, 0.35); --gw: rgba(148, 163, 184, 0.6); --gs: rgba(245, 158, 11, 0.08); }
-    body.night-mode #ganttGridLines { --gd: rgba(51, 65, 85, 0.35); --gw: rgba(71, 85, 105, 0.7); --gs: rgba(245, 158, 11, 0.07); }
-    #ganttGridLines > i { position: absolute; top: 0; bottom: 0; width: 1px; display: block; }
+    #ganttGridLines {
+      --gd: rgba(203, 213, 225, 0.35);
+      --gw: rgba(148, 163, 184, 0.6);
+      --gs: rgba(245, 158, 11, 0.08);
+    }
+    body.night-mode #ganttGridLines {
+      --gd: rgba(51, 65, 85, 0.35);
+      --gw: rgba(71, 85, 105, 0.7);
+      --gs: rgba(245, 158, 11, 0.07);
+    }
+    #ganttGridLines > i {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      display: block;
+    }
     #ganttGridLines > i.gm { background: rgba(203, 213, 225, 0.45); }
     #ganttGridLines > i.gq { background: rgba(148, 163, 184, 0.65); }
     #ganttGridLines > i.gy { background: rgba(100, 116, 139, 0.85); width: 2px; }
     body.night-mode #ganttGridLines > i.gm { background: rgba(51, 65, 85, 0.45); }
     body.night-mode #ganttGridLines > i.gq { background: rgba(71, 85, 105, 0.7); }
     body.night-mode #ganttGridLines > i.gy { background: rgba(100, 116, 139, 0.9); }
+
+    /* Gantt Bars & Animations */
     .gantt-bar {
       transition: box-shadow 0.15s ease, filter 0.15s ease;
     }
@@ -70,9 +89,17 @@
     .row-drag-over-bottom {
       box-shadow: inset 0 -2px 0 0 #4f46e5 !important;
     }
+
+    /* Night Mode Styling */
     body.night-mode {
       background-color: #0f172a;
       color: #e2e8f0;
+    }
+    body.night-mode ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    body.night-mode ::-webkit-scrollbar-thumb {
+      background: #334155;
     }
     body.night-mode #toolbar {
       background-color: #1e293b;
@@ -96,6 +123,10 @@
     body.night-mode #tableHeader > div,
     body.night-mode #ganttHeader * {
       border-color: #334155 !important;
+    }
+    body.night-mode #ganttHeader > div {
+      background-color: #1e293b;
+      color: #cbd5e1;
     }
     body.night-mode #tableBody {
       background-color: #0f172a;
@@ -143,7 +174,7 @@
     }
     body.night-mode #toolbar input,
     body.night-mode #toolbar select,
-    body.night-mode #toolbar button:not(.bg-indigo-600) {
+    body.night-mode #toolbar button:not(.bg-indigo-600):not(.bg-emerald-600) {
       background-color: #0f172a;
       border-color: #334155;
       color: #e2e8f0;
@@ -155,6 +186,87 @@
       border-color: #334155;
       color: #e2e8f0;
     }
+    body.night-mode #colVisibilityMenu > div,
+    body.night-mode #colVisibilityMenu label,
+    body.night-mode #hiddenTasksMenu > div:first-child,
+    body.night-mode #legendMenu > div:first-child {
+      border-color: #334155 !important;
+    }
+    body.night-mode #colVisibilityMenu label:hover {
+      background-color: #0f172a;
+    }
+    body.night-mode #hiddenTasksList > div,
+    body.night-mode #legendCategoriesList > div {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: #e2e8f0;
+    }
+    body.night-mode #legendCategoriesList input,
+    body.night-mode #legendCategoriesList select {
+      background-color: #1e293b !important;
+      border-color: #475569 !important;
+      color: #f8fafc !important;
+    }
+
+    /* Isolated Floating Popovers & Modals Stacking Layer */
+    .floating-popover {
+      position: fixed !important;
+      z-index: 9999 !important;
+      background-color: #ffffff;
+      color: #0f172a;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(148, 163, 184, 0.25);
+    }
+    body.night-mode .floating-popover {
+      background-color: #1e293b;
+      color: #f1f5f9;
+      box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(71, 85, 105, 0.65);
+    }
+    .modal-backdrop-layer {
+      z-index: 10000 !important;
+    }
+    #ganttTooltip {
+      z-index: 9995 !important;
+    }
+
+    /* Strict Clipping on Timeline Viewport so Bars/Headers Never Bleed */
+    #rightPane {
+      position: relative;
+      z-index: 1;
+      overflow: hidden !important;
+    }
+    #ganttBodyScroll {
+      position: relative;
+      z-index: 1;
+      overflow: auto !important;
+    }
+    #ganttHeader {
+      z-index: 15 !important;
+    }
+    #ganttCanvas {
+      z-index: 1;
+      overflow: hidden;
+    }
+    #ganttBarsContainer {
+      z-index: 5 !important;
+    }
+
+    body.night-mode .modal-card {
+      background-color: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    body.night-mode .modal-card input,
+    body.night-mode .modal-card select,
+    body.night-mode .modal-card textarea {
+      background-color: #0f172a;
+      border-color: #475569;
+      color: #f8fafc;
+    }
+
+    /* Print / PDF Landscape Rules */
     @media print {
       @page {
         size: A3 landscape;
@@ -167,7 +279,7 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      #toolbar, #infoBanner, footer, #taskModal, #scenarioModal, #pinModal, #cloudSetupModal, #toastContainer, .editor-only {
+      #toolbar, #infoBanner, footer, #taskModal, #scenarioModal, #sectionModal, #pinModal, #cloudSetupModal, #cashflowSummaryModal, #toastContainer, .editor-only {
         display: none !important;
       }
       #workspace {
@@ -211,8 +323,8 @@
           <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">OLIFS Project Implementation Plan</h1>
           <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">2026 – 2033 Master Schedule</span>
           <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700" title="Status Sinkronisasi Database Cloud">
-            <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span id="cloudStatusText">Menghubungkan Cloud...</span>
+            <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="cloudStatusText">Mode Lokal Aktif</span>
           </span>
         </div>
         <p class="text-[11px] text-slate-400 hidden sm:block">Interactive Gantt Chart, Auto-Cascading Engine &amp; Budget Cashflow (Rp ↔ USD)</p>
@@ -248,78 +360,78 @@
         <select id="scenarioSelect" class="bg-slate-800 text-xs font-medium text-white px-2 py-1 rounded focus:outline-none cursor-pointer">
           <option value="baseline">Draft Baseline OLIFS (Default)</option>
         </select>
-        <button id="saveScenarioBtn" title="Simpan kondisi jadwal saat ini sebagai skenario baru" class="editor-only ml-1 px-2 py-1 text-[11px] bg-indigo-600 hover:bg-indigo-500 text-white rounded font-medium transition flex items-center gap-1">
+        <button id="saveScenarioBtn" type="button" title="Simpan kondisi jadwal saat ini sebagai skenario baru" class="editor-only ml-1 px-2 py-1 text-[11px] bg-indigo-600 hover:bg-indigo-500 text-white rounded font-medium transition flex items-center gap-1">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
           <span>Save As</span>
         </button>
       </div>
 
       <!-- Quick What-If Delay Simulator -->
-      <button id="simulateDelayBtn" class="editor-only px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 text-xs font-medium flex items-center gap-1.5 transition" title="Simulasikan keterlambatan Loan Effectiveness +20 Hari Kerja">
+      <button id="simulateDelayBtn" type="button" class="editor-only px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 text-xs font-medium flex items-center gap-1.5 transition" title="Simulasikan keterlambatan Loan Effectiveness +20 Hari Kerja">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
         <span class="hidden lg:inline">Simulasi Delay (+20 HK)</span>
       </button>
 
       <!-- Save / Load JSON File -->
-      <button id="exportJsonBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition" title="Simpan seluruh jadwal & skenario ke file JSON">
+      <button id="exportJsonBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition" title="Simpan seluruh jadwal & skenario ke file JSON">
         <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
         <span class="hidden sm:inline">Simpan JSON</span>
       </button>
       <label class="editor-only px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer" title="Muat file jadwal JSON dari komputer">
         <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
         <span class="hidden sm:inline">Muat JSON</span>
-        <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+        <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
       </label>
 
       <!-- Export CSV & PDF -->
-      <button id="exportCsvBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-400/30 text-xs font-medium flex items-center gap-1.5 transition" title="Export ke CSV / Excel">
+      <button id="exportCsvBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-400/30 text-xs font-medium flex items-center gap-1.5 transition" title="Export ke CSV / Excel">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         <span>Export CSV</span>
       </button>
 
-      <button id="exportPdfBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-600/25 hover:bg-rose-600/35 text-rose-200 border border-rose-400/30 text-xs font-medium flex items-center gap-1.5 transition" title="Cetak / Simpan sebagai PDF Landscape">
+      <button id="exportPdfBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-600/25 hover:bg-rose-600/35 text-rose-200 border border-rose-400/30 text-xs font-medium flex items-center gap-1.5 transition" title="Cetak / Simpan sebagai PDF Landscape">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
         <span>Export PDF</span>
       </button>
 
-      <button id="resetDefaultBtn" class="editor-only px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-medium transition" title="Reset ke jadwal awal OLIFS">
+      <button id="resetDefaultBtn" type="button" class="editor-only px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-medium transition" title="Reset ke jadwal awal OLIFS">
         ↺
       </button>
     </div>
   </header>
 
   <!-- SECONDARY TOOLBAR: FILTERS, EXCHANGE RATE, ZOOM, AUTO-CASCADE & KPIs -->
-  <div id="toolbar" class="bg-white border-b border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 z-20 shrink-0 shadow-xs">
+  <div id="toolbar" class="bg-white border-b border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 z-20 shrink-0 shadow-2xs relative">
     <!-- Left Actions & Filters -->
-    <div class="flex flex-wrap items-center gap-2">
-      <button id="addTaskBtn" class="editor-only px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition">
+    <div class="flex flex-wrap items-center gap-2 min-w-0">
+      <button id="addTaskBtn" type="button" class="editor-only px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-2xs flex items-center gap-1.5 transition shrink-0 whitespace-nowrap">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
         <span>Tambah Aktivitas</span>
       </button>
 
       <!-- Search -->
-      <div class="relative">
+      <div class="relative min-w-0">
         <input id="searchInput" type="text" placeholder="Cari aktivitas / ID..." class="pl-7 pr-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 w-36 sm:w-44" />
         <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
       </div>
 
       <!-- Section Filter -->
-      <select id="sectionFilter" class="px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40 max-w-[165px]">
+      <select id="sectionFilter" class="px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40 max-w-[165px] min-w-0">
         <option value="ALL">Semua Section / Paket</option>
       </select>
 
       <!-- Unit Filter -->
-      <select id="unitFilter" class="px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40 max-w-[135px]">
+      <select id="unitFilter" class="px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40 max-w-[135px] min-w-0">
         <option value="ALL">Semua Unit (PIC)</option>
       </select>
 
       <!-- Column Visibility Dropdown -->
-      <div class="relative">
-        <button id="colVisibilityBtn" type="button" class="px-2.5 py-1.5 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 font-medium flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7"/></svg>
+      <div class="relative shrink-0">
+        <button id="colVisibilityBtn" type="button" class="px-2.5 py-1.5 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 font-medium flex items-center gap-1.5 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7"/></svg>
           <span>Kolom</span>
         </button>
-        <div id="colVisibilityMenu" class="hidden absolute left-0 mt-1.5 w-48 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-40 space-y-1 text-xs">
+        <div id="colVisibilityMenu" class="floating-popover hidden w-52 rounded-xl border border-slate-200 p-2 space-y-1 text-xs">
           <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Tampilkan / Sembunyikan</div>
           <label class="flex items-center gap-2 px-2 py-1 hover:bg-slate-50 rounded cursor-pointer"><input type="checkbox" data-col="id" checked class="col-toggle rounded text-indigo-600"> ID</label>
           <label class="flex items-center gap-2 px-2 py-1 hover:bg-slate-50 rounded cursor-pointer"><input type="checkbox" data-col="unit" class="col-toggle rounded text-indigo-600"> PIC / Unit</label>
@@ -334,18 +446,17 @@
       </div>
 
       <!-- Layout View Mode Switcher (Split Table+Gantt vs Full Table) -->
-      <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs" title="Pilih Tampilan: Tabel + Gantt (2 Panel) atau Tabel Penuh (1 Panel)">
-        <button type="button" data-view-mode="split" class="view-mode-btn px-2 py-1 rounded-md font-semibold bg-white text-indigo-600 shadow-2xs flex items-center gap-1">
+      <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs shrink-0" title="Pilih Tampilan: Tabel + Gantt (2 Panel) atau Tabel Penuh (1 Panel)">
+        <button type="button" data-view-mode="split" class="view-mode-btn px-2 py-1 rounded-md font-semibold bg-white text-indigo-600 shadow-2xs flex items-center gap-1 whitespace-nowrap">
           <span>Tabel + Gantt</span>
         </button>
-        <button type="button" data-view-mode="table" class="view-mode-btn px-2 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1">
+        <button type="button" data-view-mode="table" class="view-mode-btn px-2 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1 whitespace-nowrap">
           <span>Tabel Penuh</span>
         </button>
       </div>
-      </div>
 
       <!-- Kurs Setting & Display Currency -->
-      <div class="flex items-center gap-1.5 bg-emerald-50/70 border border-emerald-200 rounded-lg px-2 py-1 text-xs" title="Setting Kurs Konversi Manual 1 USD ke Rupiah">
+      <div class="flex flex-wrap items-center gap-1.5 bg-emerald-50/70 border border-emerald-200 rounded-lg px-2 py-1 text-xs min-w-0" title="Setting Kurs Konversi Manual 1 USD ke Rupiah">
         <span class="font-semibold text-emerald-800 whitespace-nowrap">1 USD =</span>
         <span class="text-[11px] font-mono text-emerald-700">Rp</span>
         <input id="exchangeRateInput" type="number" min="1" step="100" value="16000" class="w-20 px-1.5 py-0.5 text-xs font-mono font-bold text-emerald-900 bg-white border border-emerald-300 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500" />
@@ -356,15 +467,15 @@
       </div>
 
       <!-- Hidden Tasks Manager -->
-      <div class="relative">
-        <button id="hiddenTasksBtn" type="button" class="px-2.5 py-1.5 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 font-medium flex items-center gap-1.5" title="Kelola aktivitas yang disembunyikan">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+      <div class="relative shrink-0">
+        <button id="hiddenTasksBtn" type="button" class="px-2.5 py-1.5 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 font-medium flex items-center gap-1.5 whitespace-nowrap" title="Kelola aktivitas yang disembunyikan">
+          <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
           <span>Hidden (<span id="hiddenCountLabel">0</span>)</span>
         </button>
-        <div id="hiddenTasksMenu" class="hidden absolute left-0 mt-1.5 w-72 bg-white rounded-xl shadow-xl border border-slate-200 p-2.5 z-40 text-xs">
-          <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100">
-            <span class="font-bold text-slate-700">Aktivitas Tersembunyi</span>
-            <button id="unhideAllBtn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:underline">Tampilkan Semua</button>
+        <div id="hiddenTasksMenu" class="floating-popover hidden w-80 rounded-xl border border-slate-200 p-2.5 text-xs">
+          <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-100">
+            <span class="font-bold text-slate-700 truncate">Aktivitas Tersembunyi</span>
+            <button id="unhideAllBtn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:underline shrink-0 whitespace-nowrap">Tampilkan Semua</button>
           </div>
           <div id="hiddenTasksList" class="max-h-56 overflow-y-auto space-y-1">
             <p class="text-slate-400 italic py-2 text-center">Tidak ada aktivitas disembunyikan.</p>
@@ -373,17 +484,17 @@
       </div>
 
       <!-- Editable Color Categories / Legend Popover -->
-      <div class="relative">
-        <button id="legendBtn" type="button" class="px-2.5 py-1.5 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 font-medium flex items-center gap-1.5" title="Edit Kategori Warna / Legend">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+      <div class="relative shrink-0">
+        <button id="legendBtn" type="button" class="px-2.5 py-1.5 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 font-medium flex items-center gap-1.5 whitespace-nowrap" title="Edit Kategori Warna / Legenda">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
           <span>Kategori Warna</span>
         </button>
-        <div id="legendMenu" class="hidden absolute left-0 mt-1.5 w-80 bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-40 text-xs space-y-2.5">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
-            <span class="font-bold text-slate-800">Kategori Warna &amp; Legend</span>
-            <button id="addColorCatBtn" type="button" class="editor-only px-2 py-0.5 rounded bg-indigo-600 text-white text-[11px] font-semibold hover:bg-indigo-700">+ Tambah</button>
+        <div id="legendMenu" class="floating-popover hidden w-[22rem] rounded-xl border border-slate-200 p-3 text-xs space-y-2.5">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <span class="font-bold text-slate-800 whitespace-nowrap">Kategori Warna &amp; Legenda</span>
+            <button id="addColorCatBtn" type="button" class="editor-only px-2.5 py-1 rounded-md bg-indigo-600 text-white text-[11px] font-semibold hover:bg-indigo-700 shrink-0 whitespace-nowrap">+ Tambah</button>
           </div>
-          <div id="legendCategoriesList" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+          <div id="legendCategoriesList" class="space-y-1.5 max-h-72 overflow-y-auto pr-0.5"></div>
         </div>
       </div>
     </div>
@@ -406,9 +517,9 @@
 
       <!-- Timeline Zoom Controls -->
       <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs">
-        <button data-zoom="quarter" class="zoom-btn px-2 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">Quarter</button>
-        <button data-zoom="month" class="zoom-btn px-2 py-1 rounded-md font-semibold bg-white text-indigo-600 shadow-2xs">Month</button>
-        <button data-zoom="week" class="zoom-btn px-2 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">Week/Day</button>
+        <button type="button" data-zoom="quarter" class="zoom-btn px-2 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">Quarter</button>
+        <button type="button" data-zoom="month" class="zoom-btn px-2 py-1 rounded-md font-semibold bg-white text-indigo-600 shadow-2xs">Month</button>
+        <button type="button" data-zoom="week" class="zoom-btn px-2 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">Week/Day</button>
       </div>
 
       <!-- KPI Pills -->
@@ -445,7 +556,7 @@
       <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-indigo-600 text-white font-bold text-[10px]">i</span>
       <span><strong>Kalkulator 2-Arah &amp; Cashflow Anggaran:</strong> Ubah <b>Hari Kerja (HK)</b> atau <b>Tanggal</b> di tabel kiri, geser batas tengah tabel ↔ Gantt, dan klik <b>Rekap Cashflow</b> untuk melihat distribusi anggaran per Component &amp; Total!</span>
     </div>
-    <button id="dismissBannerBtn" class="text-indigo-500 hover:text-indigo-800 font-bold px-1.5">&times;</button>
+    <button id="dismissBannerBtn" type="button" class="text-indigo-500 hover:text-indigo-800 font-bold px-1.5">&times;</button>
   </div>
 
   <!-- MAIN WORKSPACE: SYNCHRONIZED SPLIT PANE -->
@@ -487,13 +598,13 @@
     </div>
 
     <!-- FLOATING TOOLTIP -->
-    <div id="ganttTooltip" class="fixed pointer-events-none z-50 hidden bg-slate-900/95 text-white text-xs rounded-xl px-3.5 py-2.5 shadow-xl border border-slate-700/80 max-w-xs backdrop-blur-xs"></div>
+    <div id="ganttTooltip" class="fixed pointer-events-none z-50 hidden bg-slate-900/95 text-white text-xs rounded-xl px-3.5 py-2.5 shadow-xl border border-slate-700/80 max-w-xs backdrop-blur-2xs"></div>
   </main>
 
   <!-- FOOTER STATUS BAR -->
   <footer class="bg-white border-t border-slate-200 px-4 py-1.5 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2 shrink-0">
     <div class="flex flex-wrap items-center gap-3">
-      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/30 border border-amber-400"></span> Akhir Pekan (Sabtu &amp; Minggu) Otomatis Dilewati</span>
+      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-2xs bg-amber-400/30 border border-amber-400"></span> Akhir Pekan (Sabtu &amp; Minggu) Otomatis Dilewati</span>
       <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Titik Kuning pada Anggaran = Distribusi Manual</span>
     </div>
     <div class="text-slate-400">
@@ -502,14 +613,14 @@
   </footer>
 
   <!-- MODAL: ADD / EDIT TASK -->
-  <div id="taskModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+  <div id="taskModal" class="modal-backdrop-layer fixed inset-0 bg-slate-900/50 backdrop-blur-2xs hidden items-center justify-center p-4">
+    <div class="modal-card bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
           <h3 id="modalTitle" class="text-base font-bold">Edit Aktivitas, Anggaran &amp; Dependencies</h3>
           <p class="text-xs text-slate-400">Atur jadwal, anggaran (Rp ↔ USD), distribusi cashflow, serta pendahulu</p>
         </div>
-        <button id="closeModalBtn" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
 
       <form id="taskForm" class="p-5 space-y-4 max-h-[84vh] overflow-y-auto">
@@ -573,7 +684,7 @@
             </div>
           </div>
           <p class="sm:col-span-3 text-[11px] text-indigo-800/80">
-            * Otomatis menghitung hari kerja Senin–Jumat (Sabtu &amp; Minggu dilewati). Mengubah salah satu kolom langsung memperbarui kolom lainnya.
+            Otomatis menghitung hari kerja Senin–Jumat (Sabtu &amp; Minggu dilewati). Mengubah salah satu kolom langsung memperbarui kolom lainnya.
           </p>
         </div>
 
@@ -632,7 +743,7 @@
                 Total Terdistribusi: <strong id="distAllocatedSummary" class="font-mono text-emerald-700">Rp 0</strong>
               </div>
               <div id="distVarianceBadge" class="font-mono font-semibold text-slate-600">
-                Selisih: Rp 0
+                Selisih: 0 (Sesuai)
               </div>
               <button type="button" id="resetDistEvenBtn" class="text-[11px] font-semibold text-indigo-600 hover:underline">
                 Reset Rata
@@ -667,7 +778,7 @@
           </div>
           <div class="flex items-center gap-2 ml-auto">
             <button type="button" id="cancelModalBtn" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">Batal</button>
-            <button type="submit" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-xs transition">Simpan &amp; Terapkan</button>
+            <button type="submit" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-2xs transition">Simpan &amp; Terapkan</button>
           </div>
         </div>
       </form>
@@ -675,11 +786,11 @@
   </div>
 
   <!-- MODAL: SAVE SCENARIO -->
-  <div id="scenarioModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+  <div id="scenarioModal" class="modal-backdrop-layer fixed inset-0 bg-slate-900/50 backdrop-blur-2xs hidden items-center justify-center p-4">
+    <div class="modal-card bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="text-sm font-bold">Simpan Skenario What-If Baru</h3>
-        <button id="closeScenarioModalBtn" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        <button id="closeScenarioModalBtn" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
       <form id="scenarioForm" class="p-5 space-y-4">
         <div>
@@ -695,14 +806,14 @@
   </div>
 
   <!-- MODAL: EDIT / DUPLICATE / DELETE SECTION (COMPONENT) -->
-  <div id="sectionModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+  <div id="sectionModal" class="modal-backdrop-layer fixed inset-0 bg-slate-900/50 backdrop-blur-2xs hidden items-center justify-center p-4">
+    <div class="modal-card bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold">Kelola Section / Component</h3>
           <p class="text-[11px] text-slate-400">Ubah nama komponen, duplikat seluruh isinya, atau hapus komponen</p>
         </div>
-        <button id="closeSectionModalBtn" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        <button id="closeSectionModalBtn" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
       <form id="sectionForm" class="p-5 space-y-4">
         <input type="hidden" id="origSectionNameInput" />
@@ -729,11 +840,11 @@
   </div>
 
   <!-- MODAL: PIN UNLOCK / CHANGE PIN -->
-  <div id="pinModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
+  <div id="pinModal" class="modal-backdrop-layer fixed inset-0 bg-slate-900/60 backdrop-blur-2xs hidden items-center justify-center p-4">
+    <div class="modal-card bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
         <h3 id="pinModalTitle" class="text-sm font-bold">Buka Mode Editor</h3>
-        <button id="closePinModalBtn" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        <button id="closePinModalBtn" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
       <form id="pinForm" class="p-5 space-y-3.5">
         <p id="pinModalDesc" class="text-xs text-slate-600">Masukkan PIN Admin untuk mengedit jadwal, menambah/menghapus aktivitas, atau mengubah skenario. (Default PIN: <span class="font-mono font-bold">1234</span>)</p>
@@ -750,14 +861,14 @@
   </div>
 
   <!-- MODAL: CLOUD SETUP & PUBLISH HTML -->
-  <div id="cloudSetupModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden">
+  <div id="cloudSetupModal" class="modal-backdrop-layer fixed inset-0 bg-slate-900/60 backdrop-blur-2xs hidden items-center justify-center p-4">
+    <div class="modal-card bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold">Pengaturan Database Cloud &amp; Publish Web Publik</h3>
           <p class="text-[11px] text-slate-400">Hubungkan ke Firebase Firestore agar semua tim melihat jadwal yang sama secara real-time</p>
         </div>
-        <button id="closeCloudModalBtn" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        <button id="closeCloudModalBtn" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
       <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto text-xs text-slate-700">
         <div class="p-3 bg-sky-50 border border-sky-200 rounded-xl space-y-1.5">
@@ -784,12 +895,12 @@ service cloud.firestore {
         <div>
           <label class="block font-bold text-slate-800 mb-1">Tempel Kode <code class="font-mono text-indigo-600">firebaseConfig</code> (JSON atau JS Object):</label>
           <textarea id="firebaseConfigInput" rows="6" placeholder='{
-  apiKey: "AIzaSy...",
-  authDomain: "olifs-project.firebaseapp.com",
-  projectId: "olifs-project",
-  storageBucket: "olifs-project.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abcdef"
+  "apiKey": "AIzaSy...",
+  "authDomain": "olifs-project.firebaseapp.com",
+  "projectId": "olifs-project",
+  "storageBucket": "olifs-project.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
 }' class="w-full p-2.5 font-mono text-[11px] bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
         </div>
 
@@ -813,8 +924,8 @@ service cloud.firestore {
   </div>
 
   <!-- MODAL: REKAP DISTRIBUSI ANGGARAN (CASHFLOW SUMMARY PER COMPONENT & TOTAL) -->
-  <div id="cashflowSummaryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl overflow-hidden flex flex-col max-h-[88vh]">
+  <div id="cashflowSummaryModal" class="modal-backdrop-layer fixed inset-0 bg-slate-900/60 backdrop-blur-2xs hidden items-center justify-center p-4">
+    <div class="modal-card bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl overflow-hidden flex flex-col max-h-[88vh]">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div>
           <h3 class="text-base font-bold">Rekapitulasi Distribusi Anggaran &amp; Cashflow Proyek</h3>
@@ -832,7 +943,7 @@ service cloud.firestore {
           <button type="button" id="exportCashflowCsvBtn" class="px-3 py-1.5 bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/40 rounded-lg text-xs font-semibold transition">
             Export CSV Rekap
           </button>
-          <button id="closeCashflowModalBtn" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
+          <button id="closeCashflowModalBtn" type="button" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
         </div>
       </div>
 
@@ -846,29 +957,39 @@ service cloud.firestore {
   <div id="toastContainer" class="fixed bottom-9 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script type="module">
-
-    // Firebase SDK dimuat dinamis agar tampilan jadwal tetap muncul walau gstatic lambat/terblokir
+    // =========================================================================
+    // RESILIENT FIREBASE LOADER (NON-BLOCKING ON OFFLINE / BLOCKED CDN)
+    // =========================================================================
     let initializeApp, getApps, deleteApp, getAuth, signInAnonymously, signInWithCustomToken, getFirestore, doc, setDoc, onSnapshot;
     const FB_VER = '11.6.1';
-    const withTimeout = (p, ms, code, msg) => Promise.race([
-      p,
-      new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error(msg), { code })), ms))
-    ]);
     let fbSdkReady = false;
+
+    const withTimeout = (promise, ms, code, msg) => Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error(msg), { code })), ms))
+    ]);
+
     async function loadFirebaseSDK() {
       if (fbSdkReady) return;
       const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
-      let a, au, fs;
-      try { [a, au, fs] = await withTimeout(Promise.all([
-        import(base + 'firebase-app.js'),
-        import(base + 'firebase-auth.js'),
-        import(base + 'firebase-firestore.js')
-      ]), 15000, 'sdk/load-timeout', 'Library Firebase dari gstatic.com tidak termuat dalam 15 detik.'); }
-      catch (e) { throw e.code ? e : Object.assign(e, { code: 'sdk/load-timeout' }); }
-      ({ initializeApp, getApps, deleteApp } = a);
-      ({ getAuth, signInAnonymously, signInWithCustomToken } = au);
-      ({ getFirestore, doc, setDoc, onSnapshot } = fs);
-      fbSdkReady = true;
+      try {
+        const [appMod, authMod, fsMod] = await withTimeout(
+          Promise.all([
+            import(base + 'firebase-app.js'),
+            import(base + 'firebase-auth.js'),
+            import(base + 'firebase-firestore.js')
+          ]),
+          9000,
+          'sdk/load-timeout',
+          'Library Firebase tidak termuat dalam batas waktu.'
+        );
+        ({ initializeApp, getApps, deleteApp } = appMod);
+        ({ getAuth, signInAnonymously, signInWithCustomToken } = authMod);
+        ({ getFirestore, doc, setDoc, onSnapshot } = fsMod);
+        fbSdkReady = true;
+      } catch (err) {
+        throw err.code ? err : Object.assign(err, { code: 'sdk/load-timeout' });
+      }
     }
 
     // =========================================================================
@@ -881,8 +1002,8 @@ service cloud.firestore {
     const TIMELINE_END_STR = '2034-12-31';
     const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
-    // Konfigurasi Firebase tertanam (dapat diisi melalui tombol Cloud Setup -> Download HTML)
-    const EMBEDDED_FIREBASE_CONFIG = {"apiKey":"AIzaSyA7ONq09TtCFNGvNwjygpWzbhpXw5al2IA","authDomain":"olifs-pip.firebaseapp.com","projectId":"olifs-pip","storageBucket":"olifs-pip.firebasestorage.app","messagingSenderId":"262298617605","appId":"1:262298617605:web:affe66bc5a30681f98196c","measurementId":"G-V633L9KRQM"};
+    // Optional embedded Firebase config; remains null by default so local mode works seamlessly
+    const EMBEDDED_FIREBASE_CONFIG = null;
 
     const SWATCH_PALETTE = {
       indigo: { bg: 'bg-indigo-600', border: 'border-indigo-700', dot: 'bg-indigo-500' },
@@ -1038,6 +1159,24 @@ service cloud.firestore {
       rowDragState: null
     };
 
+    let shiftPulseTimer = null;
+
+    function triggerShiftPulse(shiftedSet, durationMs = 2200) {
+      if (shiftPulseTimer) {
+        clearTimeout(shiftPulseTimer);
+        shiftPulseTimer = null;
+      }
+      state.shiftedTaskIds = shiftedSet || new Set();
+      renderAll();
+      if (state.shiftedTaskIds.size > 0) {
+        shiftPulseTimer = setTimeout(() => {
+          state.shiftedTaskIds.clear();
+          shiftPulseTimer = null;
+          renderAll();
+        }, durationMs);
+      }
+    }
+
     // =========================================================================
     // WORKING-DAY CALENDAR & DATE UTILITIES (MONDAY - FRIDAY)
     // =========================================================================
@@ -1055,8 +1194,8 @@ service cloud.firestore {
 
     function formatShortID(dateStr) {
       if (!dateStr) return '-';
-      const [y, m, d] = dateStr.split('-');
-      return `${d} ${MONTH_NAMES[Number(m) - 1] || m} ${y}`;
+      const [y, m, d] = String(dateStr).split('-');
+      return `${d || '01'} ${MONTH_NAMES[Number(m) - 1] || m || 'Jan'} ${y || '2026'}`;
     }
 
     function isWeekendUTC(dateObj) {
@@ -1088,9 +1227,9 @@ service cloud.firestore {
 
     function addWorkingDays(startDateStr, deltaHK) {
       const d = parseDateUTC(startDateStr);
-      if (deltaHK === 0) return snapToNextWorkingDay(startDateStr);
+      if (!deltaHK) return snapToNextWorkingDay(startDateStr);
       const step = deltaHK > 0 ? 1 : -1;
-      let remaining = Math.abs(deltaHK);
+      let remaining = Math.abs(Math.round(deltaHK));
       while (remaining > 0) {
         d.setUTCDate(d.getUTCDate() + step);
         if (!isWeekendUTC(d)) remaining--;
@@ -1121,6 +1260,7 @@ service cloud.firestore {
     function getWorkingDatesList(startStr, endStr) {
       const start = parseDateUTC(startStr);
       const end = parseDateUTC(endStr);
+      if (end < start) return [formatDateUTC(snapToNextWorkingDay(startStr) ? parseDateUTC(snapToNextWorkingDay(startStr)) : start)];
       const list = [];
       const cur = new Date(start.getTime());
       while (cur <= end) {
@@ -1136,7 +1276,7 @@ service cloud.firestore {
     function getPixelsPerDay() {
       if (state.zoom === 'quarter') return 1.15;
       if (state.zoom === 'week') return 9.5;
-      return 2.6; // month
+      return 2.6;
     }
 
     function dateToX(dateStr) {
@@ -1171,10 +1311,13 @@ service cloud.firestore {
     function getDescendantIds(parentId) {
       const result = [];
       const stack = [parentId];
+      const seen = new Set();
       while (stack.length > 0) {
         const curr = stack.pop();
+        if (seen.has(curr)) continue;
+        seen.add(curr);
         state.tasks.forEach(t => {
-          if (t.parentId === curr) {
+          if (t.parentId === curr && !seen.has(t.id)) {
             result.push(t.id);
             stack.push(t.id);
           }
@@ -1289,7 +1432,7 @@ service cloud.firestore {
 
     function recalculateParentRollups() {
       const rate = Math.max(1, Number(state.exchangeRate) || DEFAULT_EXCHANGE_RATE);
-      for (let pass = 0; pass < 5; pass++) {
+      for (let pass = 0; pass < 6; pass++) {
         state.tasks.forEach(parent => {
           const children = state.tasks.filter(c => c.parentId === parent.id);
           if (children.length === 0) return;
@@ -1348,7 +1491,7 @@ service cloud.firestore {
       let changed = true;
       let guard = 0;
 
-      while (changed && guard < 30) {
+      while (changed && guard < 40) {
         changed = false;
         guard++;
 
@@ -1448,7 +1591,6 @@ service cloud.firestore {
             });
         };
 
-        // Render root tasks in this section, plus any tasks whose parent is filtered out
         secTasks
           .filter(t => !t.parentId || !filteredIds.has(t.parentId))
           .forEach(t => {
@@ -1645,11 +1787,10 @@ service cloud.firestore {
           `;
         }
       }
-      // Blok minggu (Senin-Minggu); blok pertama bisa parsial karena timeline mulai di 1 Jan 2026
       let cur = TIMELINE_ORIGIN_STR;
       while (cur <= TIMELINE_END_STR) {
         const d = parseDateUTC(cur);
-        const dow = d.getUTCDay(); // 0 = Minggu
+        const dow = d.getUTCDay();
         const daysToSunday = dow === 0 ? 0 : 7 - dow;
         let end = addCalendarDays(cur, daysToSunday);
         if (end > TIMELINE_END_STR) end = TIMELINE_END_STR;
@@ -1737,15 +1878,12 @@ service cloud.firestore {
           const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
           const mStart = `${y}-${mm}-01`;
           const mEnd = `${y}-${mm}-${String(lastDay).padStart(2, '0')}`;
-          // garis jatuh di tepi kanan sel header bulan (sama dengan border-r header)
           const isYearEnd = m === 11;
           const isQuarterEnd = (m + 1) % 3 === 0;
           if (isYearEnd) {
-            // ikuti hitungan sel header tahun
             const x = dateToX(`${y}-01-01`) + durationToWidth(`${y}-01-01`, mEnd) - 1;
             parts.push(`<i class="gy" style="left:${x - 1}px"></i>`);
           } else if (isQuarterEnd) {
-            // mode Quarter: ikuti hitungan sel header kuartal; mode lain: ikuti sel bulan
             const qStart = `${y}-${String(m - 1).padStart(2, '0')}-01`;
             const x = state.zoom === 'quarter'
               ? dateToX(qStart) + durationToWidth(qStart, mEnd) - 1
@@ -1761,9 +1899,9 @@ service cloud.firestore {
 
       if (state.zoom === 'week') {
         const ppd = getPixelsPerDay();
-        const origin = parseDateUTC(TIMELINE_ORIGIN_STR).getUTCDay(); // hari dalam minggu pada titik awal
-        const toMon = (8 - origin) % 7;            // hari dari origin sampai Senin pertama
-        const toSat = (6 - origin + 7) % 7;        // hari dari origin sampai Sabtu pertama
+        const origin = parseDateUTC(TIMELINE_ORIGIN_STR).getUTCDay();
+        const toMon = (8 - origin) % 7;
+        const toSat = (6 - origin + 7) % 7;
         const weekPx = ppd * 7;
         const monX = (toMon * ppd).toFixed(2);
         const satX = (toSat * ppd).toFixed(2);
@@ -1801,7 +1939,7 @@ service cloud.firestore {
     function generateCopyDisplayId(baseDisplayId) {
       let candidate = `${baseDisplayId}-COPY`;
       let counter = 2;
-      const existing = new Set(state.tasks.map(t => t.displayId.toLowerCase()));
+      const existing = new Set(state.tasks.map(t => String(t.displayId || '').toLowerCase()));
       while (existing.has(candidate.toLowerCase())) {
         candidate = `${baseDisplayId}-COPY${counter}`;
         counter++;
@@ -1814,7 +1952,6 @@ service cloud.firestore {
       if (origIndex === -1) return;
       const orig = state.tasks[origIndex];
 
-      // Kumpulkan node utama beserta seluruh keturunannya (sub-activity) dalam urutan kemunculan
       const descendantSet = new Set(getDescendantIds(taskId));
       const subtreeNodes = state.tasks.filter(t => t.id === taskId || descendantSet.has(t.id));
       const idMap = new Map();
@@ -1845,7 +1982,6 @@ service cloud.firestore {
         };
       });
 
-      // Sisipkan tepat setelah subtree asli berakhir
       let insertAfterIdx = origIndex;
       for (let i = origIndex + 1; i < state.tasks.length; i++) {
         if (descendantSet.has(state.tasks[i].id)) insertAfterIdx = i;
@@ -1953,6 +2089,15 @@ service cloud.firestore {
       showToast(`Component "${secName}" (${toDelete.size} item) telah dihapus.`);
     }
 
+    // =========================================================================
+    // RESILIENT CLOUD SYNC & LOCAL PERSISTENCE
+    // =========================================================================
+    const CLOUD_DOC_PATH = ['artifacts', 'olifs-pip-master-v1', 'public', 'data', 'schedules', 'master'];
+    let fbDb = null;
+    let fbUser = null;
+    let fbUnsubscribe = null;
+    let cloudSaveTimer = null;
+
     function setCloudStatus(status, text) {
       const dot = document.getElementById('cloudStatusDot');
       const label = document.getElementById('cloudStatusText');
@@ -1963,8 +2108,10 @@ service cloud.firestore {
         dot.classList.add('bg-emerald-400');
       } else if (status === 'connecting') {
         dot.classList.add('bg-amber-400', 'animate-pulse');
+      } else if (status === 'local') {
+        dot.classList.add('bg-sky-400');
       } else {
-        dot.classList.add('bg-rose-400');
+        dot.classList.add('bg-slate-400');
       }
     }
 
@@ -2004,25 +2151,25 @@ service cloud.firestore {
       if (code === 'sdk/load-timeout') {
         return {
           title: 'Library Firebase Tidak Termuat (sdk/load-timeout)',
-          detail: 'Browser tidak bisa mengambil file dari www.gstatic.com. Cek koneksi, matikan adblock/VPN/DNS filter untuk situs ini, lalu refresh.'
+          detail: 'Aplikasi tetap berjalan penuh di mode lokal. Untuk cloud sync, pastikan gstatic.com dapat diakses.'
         };
       }
       if (code === 'auth/timeout') {
         return {
           title: 'Login Firebase Timeout (auth/timeout)',
-          detail: 'Biasanya karena Anonymous belum Enable, domain belum masuk Authorized domains, atau API key dibatasi. Buka Cloud Setup lalu klik Tes Koneksi untuk detailnya.'
+          detail: 'Pastikan Anonymous sign-in aktif, domain terdaftar, dan koneksi jaringan stabil.'
         };
       }
       if (code === 'permission-denied') {
         return {
           title: 'Akses Firestore Ditolak (permission-denied)',
-          detail: 'Buka Firestore Database -> Rules -> pastikan rule sudah sesuai panduan di atas dan klik tombol Publish.'
+          detail: 'Buka Firestore Database -> Rules -> pastikan rule sudah sesuai panduan di atas dan klik Publish.'
         };
       }
       if (code === 'unavailable' || msg.includes('offline') || msg.includes('Could not reach Cloud Firestore')) {
         return {
           title: 'Database Firestore Belum Dibuat / Offline',
-          detail: 'Pastikan Anda sudah membuat Firestore Database (Create database) di Firebase Console dan koneksi internet stabil.'
+          detail: 'Pastikan Anda sudah membuat Firestore Database di Firebase Console dan koneksi internet stabil.'
         };
       }
       return {
@@ -2047,7 +2194,7 @@ service cloud.firestore {
     async function initCloudSync(throwOnError = false) {
       const cfg = getEffectiveFirebaseConfig();
       if (!cfg || !cfg.apiKey) {
-        setCloudStatus('offline', 'Lokal (Cloud Belum Diatur)');
+        setCloudStatus('local', 'Mode Lokal Aktif');
         return false;
       }
 
@@ -2066,9 +2213,9 @@ service cloud.firestore {
         const app = initializeApp(cfg);
         const auth = getAuth(app);
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await withTimeout(signInWithCustomToken(auth, __initial_auth_token), 12000, 'auth/timeout', 'Login Firebase tidak merespons.');
+          await withTimeout(signInWithCustomToken(auth, __initial_auth_token), 9000, 'auth/timeout', 'Login Firebase tidak merespons.');
         } else {
-          await withTimeout(signInAnonymously(auth), 12000, 'auth/timeout', 'Login anonim Firebase tidak merespons dalam 12 detik.');
+          await withTimeout(signInAnonymously(auth), 9000, 'auth/timeout', 'Login anonim Firebase tidak merespons.');
         }
 
         fbUser = auth.currentUser;
@@ -2093,36 +2240,26 @@ service cloud.firestore {
             if (data.adminPin) state.adminPin = String(data.adminPin);
             recalculateParentRollups();
             saveLocalBackupOnly();
-            document.getElementById('exchangeRateInput').value = state.exchangeRate;
+            const rateInput = document.getElementById('exchangeRateInput');
+            if (rateInput) rateInput.value = state.exchangeRate;
             updateScenarioDropdown();
             refreshFilterOptions();
             renderAll();
           }
         }, (err) => {
-          console.warn('Firestore snapshot error:', err);
+          setCloudStatus('local', 'Mode Lokal Aktif');
           const info = explainFirebaseError(err);
-          setCloudStatus('offline', `Lokal (${err.code || 'Cloud Offline'})`);
           showCloudDiagnostic('error', info.title, info.detail);
         });
         return true;
       } catch (err) {
-        console.warn('Firebase init error:', err);
+        setCloudStatus('local', 'Mode Lokal Aktif');
         const info = explainFirebaseError(err);
-        setCloudStatus('offline', `Lokal (${err.code || 'Auth Error'})`);
         showCloudDiagnostic('error', info.title, info.detail);
         if (throwOnError) throw err;
         return false;
       }
     }
-
-    // =========================================================================
-    // FIREBASE CLOUD SYNC ENGINE & STATE PERSISTENCE
-    // =========================================================================
-    const CLOUD_DOC_PATH = ['artifacts', 'olifs-pip-master-v1', 'public', 'data', 'schedules', 'master'];
-    let fbDb = null;
-    let fbUser = null;
-    let fbUnsubscribe = null;
-    let cloudSaveTimer = null;
 
     function normalizeTask(raw) {
       const startDate = snapToNextWorkingDay(raw.startDate || '2026-07-01');
@@ -2181,12 +2318,12 @@ service cloud.firestore {
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       } catch (e) {
-        console.warn('LocalStorage save skipped:', e);
+        // Ignore storage quota or sandbox restriction errors
       }
     }
 
     async function pushStateToCloud() {
-      if (!fbDb || !fbUser) return;
+      if (!fbDb || !fbUser) return false;
       try {
         const masterRef = doc(fbDb, ...CLOUD_DOC_PATH);
         await setDoc(masterRef, {
@@ -2199,11 +2336,12 @@ service cloud.firestore {
           updatedAt: new Date().toISOString()
         }, { merge: true });
         setCloudStatus('connected', 'Cloud Terhubung');
+        return true;
       } catch (err) {
-        console.warn('Cloud sync write error:', err);
         const errCode = err && err.code ? err.code : 'Cek Rules';
-        setCloudStatus('offline', `Gagal Simpan (${errCode})`);
-        showToast(`Gagal menyimpan ke Firestore (${errCode}). Pastikan Firestore Rules sudah di-Publish.`, 'error');
+        setCloudStatus('local', `Mode Lokal (${errCode})`);
+        showToast(`Sinkronisasi cloud tertunda (${errCode}). Perubahan aman tersimpan di lokal.`, 'error');
+        return false;
       }
     }
 
@@ -2226,7 +2364,7 @@ service cloud.firestore {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) loaded = JSON.parse(raw);
       } catch (e) {
-        console.warn('LocalStorage load fallback:', e);
+        loaded = null;
       }
 
       if (loaded && Array.isArray(loaded.tasks) && loaded.tasks.length > 0) {
@@ -2351,7 +2489,11 @@ service cloud.firestore {
         formColor.innerHTML = state.colorCategories.map(cat =>
           `<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.label)}</option>`
         ).join('');
-        if (state.colorCategories.some(c => c.id === prev)) formColor.value = prev;
+        if (state.colorCategories.some(c => c.id === prev)) {
+          formColor.value = prev;
+        } else if (state.colorCategories[0]) {
+          formColor.value = state.colorCategories[0].id;
+        }
       }
 
       const list = document.getElementById('legendCategoriesList');
@@ -2360,21 +2502,68 @@ service cloud.firestore {
       list.innerHTML = state.colorCategories.map(cat => {
         const sw = SWATCH_PALETTE[cat.swatch] || SWATCH_PALETTE.indigo;
         return `
-          <div class="flex items-center gap-1.5 p-1.5 rounded-lg bg-slate-50 border border-slate-200">
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 p-1.5 rounded-lg bg-slate-50 border border-slate-200 min-w-0">
             <span class="w-3.5 h-3.5 rounded-full ${sw.bg} shrink-0"></span>
             <input type="text" data-cat-label="${escapeHtml(cat.id)}" value="${escapeHtml(cat.label)}"
+                   title="${escapeHtml(cat.label)}"
                    ${state.isEditor ? '' : 'disabled'}
-                   class="flex-1 min-w-0 text-xs bg-white border border-slate-200 rounded px-1.5 py-0.5 focus:outline-none focus:border-indigo-500" />
+                   class="flex-1 min-w-[110px] text-xs bg-white border border-slate-200 rounded px-2 py-1 focus:outline-none focus:border-indigo-500" />
             <select data-cat-swatch="${escapeHtml(cat.id)}" ${state.isEditor ? '' : 'disabled'}
-                    class="text-[11px] bg-white border border-slate-200 rounded px-1 py-0.5 capitalize">
+                    class="text-[11px] bg-white border border-slate-200 rounded px-1.5 py-1 capitalize shrink-0">
               ${swatchKeys.map(k => `<option value="${k}" ${k === cat.swatch ? 'selected' : ''}>${k}</option>`).join('')}
             </select>
             ${state.isEditor && state.colorCategories.length > 1
-              ? `<button type="button" data-del-cat="${escapeHtml(cat.id)}" class="text-slate-400 hover:text-rose-600 px-1 font-bold" title="Hapus kategori">&times;</button>`
+              ? `<button type="button" data-del-cat="${escapeHtml(cat.id)}" class="text-slate-400 hover:text-rose-600 px-1 font-bold shrink-0" title="Hapus kategori">&times;</button>`
               : ''}
           </div>
         `;
       }).join('');
+    }
+
+    function positionFloatingPopover(btnEl, menuEl) {
+      if (!btnEl || !menuEl || menuEl.classList.contains('hidden')) return;
+      const margin = 12;
+      const btnRect = btnEl.getBoundingClientRect();
+      menuEl.style.maxWidth = `${Math.max(220, window.innerWidth - margin * 2)}px`;
+      menuEl.style.maxHeight = `${Math.max(180, window.innerHeight - margin * 2)}px`;
+
+      const menuRect = menuEl.getBoundingClientRect();
+      const menuW = menuRect.width || 320;
+      const menuH = menuRect.height || 260;
+
+      let left = btnRect.left;
+      if (left + menuW > window.innerWidth - margin) {
+        left = btnRect.right - menuW;
+      }
+      if (left < margin) left = margin;
+
+      let top = btnRect.bottom + 6;
+      if (top + menuH > window.innerHeight - margin) {
+        const aboveTop = btnRect.top - menuH - 6;
+        if (aboveTop >= margin) {
+          top = aboveTop;
+        } else {
+          top = Math.max(margin, window.innerHeight - menuH - margin);
+        }
+      }
+
+      menuEl.style.left = `${Math.round(left)}px`;
+      menuEl.style.top = `${Math.round(top)}px`;
+    }
+
+    function repositionOpenPopovers() {
+      const pairs = [
+        { btnId: 'colVisibilityBtn', menuId: 'colVisibilityMenu' },
+        { btnId: 'hiddenTasksBtn', menuId: 'hiddenTasksMenu' },
+        { btnId: 'legendBtn', menuId: 'legendMenu' }
+      ];
+      pairs.forEach(({ btnId, menuId }) => {
+        const btn = document.getElementById(btnId);
+        const menu = document.getElementById(menuId);
+        if (btn && menu && !menu.classList.contains('hidden')) {
+          positionFloatingPopover(btn, menu);
+        }
+      });
     }
 
     function renderGanttBars(rows, totalWidth, totalHeight) {
@@ -2417,8 +2606,8 @@ service cloud.firestore {
             <div data-gantt-row="${t.id}" style="top:${top}px; height:${ROW_HEIGHT}px;" class="absolute left-0 right-0 border-b border-slate-100/80 flex items-center bg-slate-100/30">
               <div data-bar-id="${t.id}"
                    style="left:${left}px; width:${width}px; height:14px;"
-                   class="gantt-bar absolute bg-slate-800 rounded-xs shadow-xs flex items-center group cursor-pointer select-none ${isShifted ? 'cascade-shifted' : ''}">
-                <div style="width:${t.progress || 0}%" class="h-full bg-indigo-400 rounded-l-xs pointer-events-none"></div>
+                   class="gantt-bar absolute bg-slate-800 rounded-2xs shadow-2xs flex items-center group cursor-pointer select-none ${isShifted ? 'cascade-shifted' : ''}">
+                <div style="width:${t.progress || 0}%" class="h-full bg-indigo-400 rounded-l-2xs pointer-events-none"></div>
                 <span class="absolute -bottom-1.5 left-0 w-2 h-2 bg-slate-800 rotate-45 pointer-events-none"></span>
                 <span class="absolute -bottom-1.5 right-0 w-2 h-2 bg-slate-800 rotate-45 pointer-events-none"></span>
                 <span style="left:${width + 8}px;" class="absolute whitespace-nowrap text-[10px] font-bold text-slate-700 pointer-events-none">
@@ -2433,7 +2622,7 @@ service cloud.firestore {
           <div data-gantt-row="${t.id}" style="top:${top}px; height:${ROW_HEIGHT}px;" class="absolute left-0 right-0 border-b border-slate-100/80 flex items-center">
             <div data-bar-id="${t.id}"
                  style="left:${left}px; width:${width}px; height:22px;"
-                 class="gantt-bar absolute ${palette.bg} border ${palette.border} rounded-md shadow-xs flex items-center ${state.isEditor ? 'cursor-grab' : 'cursor-default'} group select-none ${isShifted ? 'cascade-shifted' : ''}">
+                 class="gantt-bar absolute ${palette.bg} border ${palette.border} rounded-md shadow-2xs flex items-center ${state.isEditor ? 'cursor-grab' : 'cursor-default'} group select-none ${isShifted ? 'cascade-shifted' : ''}">
 
               <div style="width:${t.progress || 0}%" class="h-full bg-black/20 rounded-l-md pointer-events-none"></div>
 
@@ -2647,17 +2836,15 @@ service cloud.firestore {
           return;
         }
 
+        const shifted = cascadeDependencies(taskId, false);
         saveState();
-        const count = state.shiftedTaskIds.size;
+        const count = shifted.size;
         if (count > 0) {
           showToast(`Jadwal diperbarui & ${count} aktivitas berikutnya otomatis bergeser (Auto-Cascade).`);
         } else {
           showToast('Jadwal aktivitas diperbarui (Senin–Jumat).');
         }
-        setTimeout(() => {
-          state.shiftedTaskIds.clear();
-          renderAll();
-        }, 2200);
+        triggerShiftPulse(shifted, 2200);
       });
     }
 
@@ -2903,8 +3090,21 @@ service cloud.firestore {
       }
     }
 
+    function openModalEl(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModalEl(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
     function openTaskModal(taskId = null, defaultParentId = null) {
-      const modal = document.getElementById('taskModal');
       const isEdit = Boolean(taskId);
       const task = isEdit ? state.tasks.find(t => t.id === taskId) : null;
       const parentTask = !isEdit && defaultParentId ? state.tasks.find(t => t.id === defaultParentId) : null;
@@ -3024,8 +3224,7 @@ service cloud.firestore {
         existingDeps.forEach(d => appendDependencyRow(d.predId, d.type, d.lag, isEdit ? task.id : null));
       }
 
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      openModalEl('taskModal');
     }
 
     function appendDependencyRow(selectedPredId = '', type = 'FS', lag = 0, excludeTaskId = null) {
@@ -3066,9 +3265,7 @@ service cloud.firestore {
     }
 
     function closeTaskModal() {
-      const modal = document.getElementById('taskModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      closeModalEl('taskModal');
     }
 
     function setupModalTwoWayCalculator() {
@@ -3241,8 +3438,19 @@ service cloud.firestore {
       unitList.innerHTML = units.map(u => `<option value="${escapeHtml(u)}">`).join('');
     }
 
+    function getDynamicYearsList() {
+      const yearSet = new Set(['2026', '2027', '2028', '2029', '2030', '2031', '2032', '2033', '2034']);
+      state.tasks.forEach(t => {
+        if (t.startDate) yearSet.add(String(t.startDate).slice(0, 4));
+        if (t.endDate) yearSet.add(String(t.endDate).slice(0, 4));
+        const dist = computeTaskBudgetDistribution(t);
+        Object.keys(dist.byYear || {}).forEach(yr => yearSet.add(yr));
+      });
+      return Array.from(yearSet).filter(y => /^\d{4}$/.test(y)).sort();
+    }
+
     function exportToCSV() {
-      const years = ['2026', '2027', '2028', '2029', '2030', '2031', '2032', '2033'];
+      const years = getDynamicYearsList();
       const headers = [
         'ID', 'Section', 'Parent_ID', 'Activity_Name', 'Implementing_Unit',
         'Start_Date', 'End_Date', 'Working_Days_HK', 'Progress_%',
@@ -3264,10 +3472,10 @@ service cloud.firestore {
 
         const vals = [
           t.displayId,
-          `"${t.section.replace(/"/g, '""')}"`,
+          `"${String(t.section || '').replace(/"/g, '""')}"`,
           parentObj ? parentObj.displayId : '',
-          `"${t.name.replace(/"/g, '""')}"`,
-          `"${t.unit.replace(/"/g, '""')}"`,
+          `"${String(t.name || '').replace(/"/g, '""')}"`,
+          `"${String(t.unit || '').replace(/"/g, '""')}"`,
           t.startDate,
           t.endDate,
           t.workingDays,
@@ -3376,9 +3584,8 @@ service cloud.firestore {
       const grandTotals = {};
       let grandTotalAll = 0;
 
-      // Seed default years 2026..2034 if yearly
       if (granularity === 'year') {
-        for (let y = 2026; y <= 2034; y++) periodSet.add(String(y));
+        getDynamicYearsList().forEach(y => periodSet.add(String(y)));
       }
 
       leafTasks.forEach(t => {
@@ -3725,13 +3932,11 @@ service cloud.firestore {
           t.startDate = snapToNextWorkingDay(startInp.value);
           t.endDate = calcEndDateFromWorkingDays(t.startDate, t.workingDays);
           const shifted = cascadeDependencies(t.id, false);
-          state.shiftedTaskIds = shifted;
           saveState();
-          renderAll();
           showToast(shifted.size > 0
             ? `Tanggal mulai diubah & ${shifted.size} aktivitas berikutnya otomatis bergeser.`
             : `Tanggal mulai ${t.displayId} diperbarui (Senin–Jumat).`);
-          setTimeout(() => { state.shiftedTaskIds.clear(); renderAll(); }, 2000);
+          triggerShiftPulse(shifted, 2000);
           return;
         }
 
@@ -3746,13 +3951,11 @@ service cloud.firestore {
           t.endDate = validEnd;
           t.workingDays = countWorkingDaysInclusive(t.startDate, t.endDate);
           const shifted = cascadeDependencies(t.id, false);
-          state.shiftedTaskIds = shifted;
           saveState();
-          renderAll();
           showToast(shifted.size > 0
             ? `Tanggal selesai diubah (${t.workingDays} HK) & ${shifted.size} aktivitas terdampak.`
             : `Tanggal selesai ${t.displayId} diperbarui (${t.workingDays} HK).`);
-          setTimeout(() => { state.shiftedTaskIds.clear(); renderAll(); }, 2000);
+          triggerShiftPulse(shifted, 2000);
           return;
         }
 
@@ -3763,13 +3966,11 @@ service cloud.firestore {
           t.workingDays = Math.max(1, Math.round(Number(hkInp.value) || 1));
           t.endDate = calcEndDateFromWorkingDays(t.startDate, t.workingDays);
           const shifted = cascadeDependencies(t.id, false);
-          state.shiftedTaskIds = shifted;
           saveState();
-          renderAll();
           showToast(shifted.size > 0
             ? `Durasi ${t.displayId} menjadi ${t.workingDays} HK & ${shifted.size} aktivitas berikutnya bergeser.`
             : `Durasi ${t.displayId} diperbarui menjadi ${t.workingDays} Hari Kerja.`);
-          setTimeout(() => { state.shiftedTaskIds.clear(); renderAll(); }, 2000);
+          triggerShiftPulse(shifted, 2000);
         }
       });
 
@@ -3790,14 +3991,13 @@ service cloud.firestore {
 
       document.getElementById('autoCascadeToggle').addEventListener('change', (e) => {
         state.autoCascade = e.target.checked;
+        let shifted = new Set();
         if (state.autoCascade) {
-          const shifted = cascadeDependencies(null, true);
-          state.shiftedTaskIds = shifted;
-          setTimeout(() => { state.shiftedTaskIds.clear(); renderAll(); }, 2000);
+          shifted = cascadeDependencies(null, true);
         }
         saveState();
-        renderAll();
         showToast(state.autoCascade ? 'Auto-Cascade AKTIF.' : 'Auto-Cascade NONAKTIF.');
+        triggerShiftPulse(shifted, 2000);
       });
 
       document.getElementById('showDepsToggle').addEventListener('change', (e) => {
@@ -3828,11 +4028,9 @@ service cloud.firestore {
         state.autoCascade = true;
         document.getElementById('autoCascadeToggle').checked = true;
         const shifted = cascadeDependencies(target.id, false);
-        state.shiftedTaskIds = shifted;
         saveState();
-        renderAll();
         showToast(`Simulasi: ${target.displayId} tertunda +20 HK. ${shifted.size} aktivitas terdampak!`);
-        setTimeout(() => { state.shiftedTaskIds.clear(); renderAll(); }, 3000);
+        triggerShiftPulse(shifted, 3000);
       });
 
       document.getElementById('addTaskBtn').addEventListener('click', () => {
@@ -3873,6 +4071,7 @@ service cloud.firestore {
           const predId = r.querySelector('.dep-pred').value;
           const type = r.querySelector('.dep-type').value;
           const lag = Number(r.querySelector('.dep-lag').value) || 0;
+          if (!predId) continue;
           if (isEdit && wouldCreateCycle(editId, predId)) {
             showToast('Dependency melingkar (circular loop) terdeteksi dan dibatalkan.', 'error');
             return;
@@ -3923,13 +4122,11 @@ service cloud.firestore {
         }
 
         const shifted = cascadeDependencies(payload.id, false);
-        state.shiftedTaskIds = shifted;
         closeTaskModal();
         saveState();
         refreshFilterOptions();
-        renderAll();
         showToast(isEdit ? 'Aktivitas & Anggaran berhasil diperbarui.' : 'Aktivitas baru berhasil ditambahkan.');
-        setTimeout(() => { state.shiftedTaskIds.clear(); renderAll(); }, 2000);
+        triggerShiftPulse(shifted, 2000);
       });
 
       document.getElementById('deleteTaskModalBtn').addEventListener('click', () => {
@@ -3977,20 +4174,16 @@ service cloud.firestore {
         deleteSection(origName);
       });
 
+      // Scenario Modal Listeners
       document.getElementById('saveScenarioBtn').addEventListener('click', () => {
         if (!state.isEditor) { showToast('Aktifkan Mode Editor (Unlock PIN) terlebih dahulu.', 'error'); return; }
         document.getElementById('scenarioNameInput').value = '';
-        const m = document.getElementById('scenarioModal');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
+        openModalEl('scenarioModal');
+        setTimeout(() => document.getElementById('scenarioNameInput').focus(), 50);
       });
 
-      document.getElementById('closeScenarioModalBtn').addEventListener('click', () => {
-        document.getElementById('scenarioModal').classList.add('hidden');
-      });
-      document.getElementById('cancelScenarioBtn').addEventListener('click', () => {
-        document.getElementById('scenarioModal').classList.add('hidden');
-      });
+      document.getElementById('closeScenarioModalBtn').addEventListener('click', () => closeModalEl('scenarioModal'));
+      document.getElementById('cancelScenarioBtn').addEventListener('click', () => closeModalEl('scenarioModal'));
 
       document.getElementById('scenarioForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -4000,7 +4193,7 @@ service cloud.firestore {
         state.currentScenario = name;
         saveState();
         updateScenarioDropdown();
-        document.getElementById('scenarioModal').classList.add('hidden');
+        closeModalEl('scenarioModal');
         showToast(`Skenario "${name}" berhasil disimpan.`);
       });
 
@@ -4028,10 +4221,11 @@ service cloud.firestore {
 
       document.getElementById('resetDefaultBtn').addEventListener('click', () => {
         if (!state.isEditor) { showToast('Aktifkan Mode Editor (Unlock PIN) terlebih dahulu.', 'error'); return; }
-        state.tasks = JSON.parse(JSON.stringify(INITIAL_TASKS));
-        state.scenarios.baseline = JSON.parse(JSON.stringify(INITIAL_TASKS));
+        state.tasks = JSON.parse(JSON.stringify(INITIAL_TASKS)).map(normalizeTask);
+        state.scenarios.baseline = JSON.parse(JSON.stringify(state.tasks));
         state.currentScenario = 'baseline';
         state.shiftedTaskIds.clear();
+        recalculateParentRollups();
         saveState();
         updateScenarioDropdown();
         refreshFilterOptions();
@@ -4053,6 +4247,7 @@ service cloud.firestore {
         const newRate = Math.max(1, Number(e.target.value) || DEFAULT_EXCHANGE_RATE);
         state.exchangeRate = newRate;
         e.target.value = newRate;
+        recalculateParentRollups();
         saveState();
         renderAll();
         showToast(`Kurs konversi diperbarui: 1 USD = Rp ${newRate.toLocaleString('id-ID')}`);
@@ -4073,15 +4268,11 @@ service cloud.firestore {
           ? 'Masukkan PIN baru (4–12 digit angka) untuk mengunci Mode Editor.'
           : 'Masukkan PIN Admin untuk mengedit jadwal, menambah/menghapus aktivitas, atau mengubah skenario. (Default PIN: <span class="font-mono font-bold">1234</span>)';
         document.getElementById('pinInput').value = '';
-        const pm = document.getElementById('pinModal');
-        pm.classList.remove('hidden');
-        pm.classList.add('flex');
+        openModalEl('pinModal');
         setTimeout(() => document.getElementById('pinInput').focus(), 50);
       };
       const closePinModal = () => {
-        const pm = document.getElementById('pinModal');
-        pm.classList.add('hidden');
-        pm.classList.remove('flex');
+        closeModalEl('pinModal');
       };
 
       document.getElementById('modeLockBtn').addEventListener('click', () => {
@@ -4129,28 +4320,49 @@ service cloud.firestore {
         }
       });
 
+      const allModalIds = ['taskModal', 'scenarioModal', 'sectionModal', 'pinModal', 'cloudSetupModal', 'cashflowSummaryModal'];
+      allModalIds.forEach(modalId => {
+        const modalEl = document.getElementById(modalId);
+        if (!modalEl) return;
+        modalEl.addEventListener('click', (e) => {
+          if (e.target === modalEl) {
+            closeModalEl(modalId);
+          }
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          allModalIds.forEach(closeModalEl);
+        }
+      });
+
       const menus = [
         { btnId: 'colVisibilityBtn', menuId: 'colVisibilityMenu' },
         { btnId: 'hiddenTasksBtn', menuId: 'hiddenTasksMenu' },
         { btnId: 'legendBtn', menuId: 'legendMenu' }
       ];
       menus.forEach(({ btnId, menuId }) => {
-        document.getElementById(btnId).addEventListener('click', (e) => {
+        const btn = document.getElementById(btnId);
+        const targetMenu = document.getElementById(menuId);
+        btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const targetMenu = document.getElementById(menuId);
           const willShow = targetMenu.classList.contains('hidden');
           menus.forEach(m => document.getElementById(m.menuId).classList.add('hidden'));
           if (willShow) {
             if (menuId === 'legendMenu') renderLegendAndColorSelects();
             targetMenu.classList.remove('hidden');
+            positionFloatingPopover(btn, targetMenu);
           }
         });
-        document.getElementById(menuId).addEventListener('click', (e) => e.stopPropagation());
+        targetMenu.addEventListener('click', (e) => e.stopPropagation());
       });
 
       document.addEventListener('click', () => {
         menus.forEach(m => document.getElementById(m.menuId).classList.add('hidden'));
       });
+      window.addEventListener('resize', repositionOpenPopovers);
+      window.addEventListener('scroll', repositionOpenPopovers, true);
 
       document.querySelectorAll('.col-toggle').forEach(cb => {
         cb.addEventListener('change', () => {
@@ -4175,7 +4387,6 @@ service cloud.firestore {
       setupPaneResizer();
 
       // Cashflow Summary Modal Events
-      const cfModal = document.getElementById('cashflowSummaryModal');
       document.getElementById('openCashflowSummaryBtn').addEventListener('click', () => {
         cashflowModalState.currency = state.displayCurrency || 'IDR';
         document.querySelectorAll('.cf-curr-btn').forEach(b => {
@@ -4185,13 +4396,9 @@ service cloud.firestore {
             : 'cf-curr-btn px-2.5 py-1 rounded-md font-medium text-slate-300 hover:text-white';
         });
         renderCashflowSummaryModal();
-        cfModal.classList.remove('hidden');
-        cfModal.classList.add('flex');
+        openModalEl('cashflowSummaryModal');
       });
-      document.getElementById('closeCashflowModalBtn').addEventListener('click', () => {
-        cfModal.classList.add('hidden');
-        cfModal.classList.remove('flex');
-      });
+      document.getElementById('closeCashflowModalBtn').addEventListener('click', () => closeModalEl('cashflowSummaryModal'));
       document.querySelectorAll('.cf-gran-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           cashflowModalState.granularity = btn.dataset.cfGran;
@@ -4218,108 +4425,126 @@ service cloud.firestore {
       });
       document.getElementById('exportCashflowCsvBtn').addEventListener('click', exportCashflowSummaryCSV);
 
-      // Legend / Color Categories Management
+      // Hidden Tasks Events
+      document.getElementById('hiddenTasksList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-unhide-id]');
+        if (btn) unhideTask(btn.dataset.unhideId);
+      });
+      document.getElementById('unhideAllBtn').addEventListener('click', () => {
+        state.hiddenTaskIds = [];
+        saveState();
+        renderAll();
+        showToast('Semua aktivitas tersembunyi telah ditampilkan kembali.');
+      });
+
+      // Editable Color Categories Events
       document.getElementById('addColorCatBtn').addEventListener('click', () => {
-        if (!state.isEditor) return;
-        const swatches = Object.keys(SWATCH_PALETTE);
-        const nextSwatch = swatches[state.colorCategories.length % swatches.length];
-        const id = 'cat_' + Date.now();
-        state.colorCategories.push({ id, label: 'Kategori Baru', swatch: nextSwatch });
+        if (!state.isEditor) { showToast('Aktifkan Mode Editor (Unlock PIN) terlebih dahulu.', 'error'); return; }
+        const used = new Set(state.colorCategories.map(c => c.swatch));
+        const freeSwatch = Object.keys(SWATCH_PALETTE).find(k => !used.has(k)) || 'teal';
+        const baseId = `cat_${freeSwatch}`;
+        let id = baseId;
+        let idx = 2;
+        while (state.colorCategories.some(c => c.id === id)) {
+          id = `${baseId}_${idx}`;
+          idx++;
+        }
+        state.colorCategories.push({
+          id,
+          label: `Kategori ${freeSwatch.charAt(0).toUpperCase() + freeSwatch.slice(1)}`,
+          swatch: freeSwatch
+        });
         saveState();
         renderLegendAndColorSelects();
         renderAll();
       });
 
       document.getElementById('legendCategoriesList').addEventListener('input', (e) => {
-        const inp = e.target.closest('[data-cat-label]');
-        if (!inp) return;
-        const cat = state.colorCategories.find(c => c.id === inp.dataset.catLabel);
-        if (cat) {
-          cat.label = inp.value;
-          saveState();
+        if (!state.isEditor) return;
+        const lblInp = e.target.closest('[data-cat-label]');
+        if (lblInp) {
+          const cat = state.colorCategories.find(c => c.id === lblInp.dataset.catLabel);
+          if (cat) {
+            cat.label = lblInp.value;
+            saveState();
+            renderLegendAndColorSelects();
+          }
         }
       });
 
       document.getElementById('legendCategoriesList').addEventListener('change', (e) => {
-        const sel = e.target.closest('[data-cat-swatch]');
-        if (!sel) return;
-        const cat = state.colorCategories.find(c => c.id === sel.dataset.catSwatch);
-        if (cat) {
-          cat.swatch = sel.value;
+        if (!state.isEditor) return;
+        const swSel = e.target.closest('[data-cat-swatch]');
+        if (swSel) {
+          const cat = state.colorCategories.find(c => c.id === swSel.dataset.catSwatch);
+          if (cat) {
+            cat.swatch = swSel.value;
+            saveState();
+            renderLegendAndColorSelects();
+            renderAll();
+          }
+        }
+      });
+
+      document.getElementById('legendCategoriesList').addEventListener('click', (e) => {
+        if (!state.isEditor) return;
+        const delBtn = e.target.closest('[data-del-cat]');
+        if (delBtn && state.colorCategories.length > 1) {
+          const id = delBtn.dataset.delCat;
+          const fallbackId = state.colorCategories.find(c => c.id !== id)?.id || 'indigo';
+          state.colorCategories = state.colorCategories.filter(c => c.id !== id);
+          state.tasks.forEach(t => {
+            if (t.color === id) t.color = fallbackId;
+          });
           saveState();
           renderLegendAndColorSelects();
           renderAll();
         }
       });
 
-      document.getElementById('legendCategoriesList').addEventListener('click', (e) => {
-        const delBtn = e.target.closest('[data-del-cat]');
-        if (!delBtn || state.colorCategories.length <= 1) return;
-        const delId = delBtn.dataset.delCat;
-        state.colorCategories = state.colorCategories.filter(c => c.id !== delId);
-        const fallbackId = state.colorCategories[0].id;
-        state.tasks.forEach(t => { if (t.color === delId) t.color = fallbackId; });
-        saveState();
-        renderLegendAndColorSelects();
-        renderAll();
-      });
-
-      document.getElementById('hiddenTasksList').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-unhide-id]');
-        if (btn) unhideTask(btn.dataset.unhideId);
-      });
-
-      document.getElementById('unhideAllBtn').addEventListener('click', () => {
-        state.hiddenTaskIds = [];
-        saveState();
-        renderAll();
-        showToast('Semua aktivitas tersembunyi ditampilkan kembali.');
-      });
-
-      // Cloud Setup & Standalone HTML Export
-      const parseFirebaseConfigText = (rawText) => {
-        const cleaned = rawText.trim();
+      // Cloud Setup & Standalone HTML Download
+      function parseFirebaseConfigInput(rawText) {
+        let cleaned = String(rawText || '').trim();
         if (!cleaned) return null;
+        cleaned = cleaned
+          .replace(/^(?:const|let|var)\s+firebaseConfig\s*=\s*/i, '')
+          .replace(/;\s*$/, '');
         try {
           return JSON.parse(cleaned);
-        } catch (_) {
-          const objMatch = cleaned.match(/\{[\s\S]*\}/);
-          if (!objMatch) return null;
-          const jsonified = objMatch[0]
-            .replace(/\/\/.*$/gm, '')
-            .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+        } catch (e) {
+          const jsonLike = cleaned
+            .replace(/\/\/[^\n]*/g, '')
+            .replace(/\/\*[\s\S]*?\*\//g, '')
+            .replace(/([a-zA-Z0-9_]+)\s*:/g, '"$1":')
             .replace(/'/g, '"')
-            .replace(/,\s*}/g, '}');
-          return JSON.parse(jsonified);
+            .replace(/,\s*([}\]])/g, '$1');
+          return JSON.parse(jsonLike);
         }
-      };
+      }
 
       document.getElementById('cloudSetupBtn').addEventListener('click', () => {
         const cfg = getEffectiveFirebaseConfig();
         document.getElementById('firebaseConfigInput').value = cfg ? JSON.stringify(cfg, null, 2) : '';
         document.getElementById('cloudDiagnosticBox').classList.add('hidden');
-        const m = document.getElementById('cloudSetupModal');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
+        openModalEl('cloudSetupModal');
       });
-
-      document.getElementById('closeCloudModalBtn').addEventListener('click', () => {
-        document.getElementById('cloudSetupModal').classList.add('hidden');
-      });
+      document.getElementById('closeCloudModalBtn').addEventListener('click', () => closeModalEl('cloudSetupModal'));
 
       document.getElementById('saveCloudConfigBtn').addEventListener('click', async () => {
+        const raw = document.getElementById('firebaseConfigInput').value;
         try {
-          const parsed = parseFirebaseConfigText(document.getElementById('firebaseConfigInput').value);
+          const parsed = parseFirebaseConfigInput(raw);
           if (!parsed || !parsed.apiKey || !parsed.projectId) {
-            showCloudDiagnostic('error', 'Format firebaseConfig Tidak Valid', 'Pastikan blok konfigurasi memiliki minimal apiKey dan projectId.');
+            showCloudDiagnostic('error', 'Format firebaseConfig Tidak Lengkap', 'Pastikan mengandung minimal apiKey dan projectId.');
             return;
           }
           state.firebaseConfig = parsed;
           saveLocalBackupOnly();
           const ok = await initCloudSync(true);
           if (ok) {
-            showCloudDiagnostic('success', 'Berhasil Terhubung ke Firebase!', `Project "${parsed.projectId}" aktif dan tersinkronisasi.`);
-            showToast('Firebase Cloud berhasil dihubungkan!');
+            await pushStateToCloud();
+            showCloudDiagnostic('success', 'Terhubung ke Cloud Firestore', 'Data jadwal disinkronkan secara real-time.');
+            showToast('Berhasil terhubung ke Cloud Firestore!');
           }
         } catch (err) {
           const info = explainFirebaseError(err);
@@ -4328,17 +4553,22 @@ service cloud.firestore {
       });
 
       document.getElementById('testCloudConnBtn').addEventListener('click', async () => {
+        const raw = document.getElementById('firebaseConfigInput').value;
         try {
-          const parsed = parseFirebaseConfigText(document.getElementById('firebaseConfigInput').value);
-          if (!parsed || !parsed.apiKey) {
-            showCloudDiagnostic('error', 'Konfigurasi Kosong', 'Tempel firebaseConfig terlebih dahulu sebelum melakukan tes koneksi.');
+          const parsed = parseFirebaseConfigInput(raw);
+          if (!parsed || !parsed.apiKey || !parsed.projectId) {
+            showCloudDiagnostic('error', 'Format firebaseConfig Tidak Lengkap', 'Tempelkan konfigurasi Firebase yang valid terlebih dahulu.');
             return;
           }
           state.firebaseConfig = parsed;
+          saveLocalBackupOnly();
+          showCloudDiagnostic('success', 'Menguji Koneksi...', 'Menghubungkan ke Firebase Auth & Firestore...');
           const ok = await initCloudSync(true);
           if (ok) {
-            await pushStateToCloud();
-            showCloudDiagnostic('success', 'Tes Koneksi & Tulis Firestore Sukses!', 'Authentication Anonymous dan Firestore Rules sudah berjalan normal.');
+            const wrote = await pushStateToCloud();
+            if (wrote) {
+              showCloudDiagnostic('success', 'Koneksi & Tulis Firestore Sukses!', 'Auth Anonymous berhasil dan dokumen master siap disinkronkan.');
+            }
           }
         } catch (err) {
           const info = explainFirebaseError(err);
@@ -4347,50 +4577,62 @@ service cloud.firestore {
       });
 
       document.getElementById('disconnectCloudBtn').addEventListener('click', () => {
-        state.firebaseConfig = null;
-        if (fbUnsubscribe) { fbUnsubscribe(); fbUnsubscribe = null; }
+        if (fbUnsubscribe) {
+          fbUnsubscribe();
+          fbUnsubscribe = null;
+        }
         fbDb = null;
         fbUser = null;
+        state.firebaseConfig = null;
+        document.getElementById('firebaseConfigInput').value = '';
+        document.getElementById('cloudDiagnosticBox').classList.add('hidden');
         saveLocalBackupOnly();
-        setCloudStatus('offline', 'Lokal (Cloud Diputus)');
-        showToast('Koneksi Firebase Cloud diputus.');
+        setCloudStatus('local', 'Mode Lokal Aktif');
+        showToast('Koneksi cloud diputuskan. Kembali ke Mode Lokal.');
       });
 
       document.getElementById('downloadStandaloneHtmlBtn').addEventListener('click', () => {
+        const rawInput = document.getElementById('firebaseConfigInput').value.trim();
         let cfgToEmbed = getEffectiveFirebaseConfig();
-        try {
-          const typed = parseFirebaseConfigText(document.getElementById('firebaseConfigInput').value);
-          if (typed && typed.apiKey) cfgToEmbed = typed;
-        } catch (_) {}
-
-        let htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        if (cfgToEmbed) {
-          htmlSource = htmlSource.replace(
-            /const EMBEDDED_FIREBASE_CONFIG = [^;]+;/,
-            `const EMBEDDED_FIREBASE_CONFIG = ${JSON.stringify(cfgToEmbed)};`
+        if (rawInput) {
+          try {
+            cfgToEmbed = parseFirebaseConfigInput(rawInput);
+          } catch (e) {
+            showCloudDiagnostic('error', 'Format firebaseConfig Tidak Valid', 'Perbaiki sintaks firebaseConfig sebelum mengunduh HTML.');
+            return;
+          }
+        }
+        const docClone = document.documentElement.cloneNode(true);
+        const scripts = docClone.querySelectorAll('script');
+        const mainScript = scripts[scripts.length - 1];
+        if (mainScript && cfgToEmbed) {
+          mainScript.textContent = mainScript.textContent.replace(
+            /const EMBEDDED_FIREBASE_CONFIG = [\s\S]*?;/,
+            `const EMBEDDED_FIREBASE_CONFIG = ${JSON.stringify(cfgToEmbed, null, 2)};`
           );
         }
-        const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+        const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = 'index.html';
         a.click();
         URL.revokeObjectURL(url);
-        showToast('File index.html siap publish berhasil diunduh!');
+        showToast('File index.html mandiri berhasil diunduh!');
       });
 
       renderAll();
-      initCloudSync();
+
+      if (getEffectiveFirebaseConfig()) {
+        initCloudSync(false).catch(() => {
+          setCloudStatus('local', 'Mode Lokal Aktif');
+        });
+      } else {
+        setCloudStatus('local', 'Mode Lokal Aktif');
+      }
     }
 
-    window.addEventListener('error', (ev) => {
-      const el = document.getElementById('cloudStatusText');
-      if (el) el.textContent = 'Error JS: ' + (ev.message || 'tidak diketahui');
-    });
-    window.addEventListener('unhandledrejection', (ev) => {
-      console.warn('Unhandled rejection:', ev.reason);
-    });
     window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
