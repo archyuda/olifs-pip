@@ -295,6 +295,9 @@
         <button id="loadScenarioBtn" type="button" title="Muat Ulang Skenario Terpilih (Lokal / Cloud)" class="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold border-l border-slate-700 transition">
           ↻ Load
         </button>
+        <button id="cloudScenariosBtn" type="button" title="Pilih & Muat Skenario dari Firebase Cloud" class="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold border-l border-slate-700 transition">
+          ☁ Cloud
+        </button>
         <button id="duplicateScenarioBtn" type="button" title="Duplikat Skenario Aktif" class="editor-only px-1.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold border-l border-slate-700 transition">
           ⧉ Duplikat
         </button>
@@ -506,6 +509,9 @@
       getFirestore,
       doc,
       getDoc,
+      getDocs,
+      collection,
+      deleteDoc,
       setDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -729,11 +735,44 @@
       return typeof d.pinCode === "string" && d.pinCode.length >= 4 ? d.pinCode : null;
     }
 
+    async function listCloudScenarios() {
+      if (!db) {
+        const res = await initCloud();
+        if (!res.ok) throw new Error(res.error || "Firebase belum terhubung.");
+      }
+      const colRef = collection(db, "artifacts", APP_ID, "public", "data", "olifs_schedules");
+      const snap = await getDocs(colRef);
+      const list = [];
+      snap.forEach((docSnap) => {
+        const d = docSnap.data() || {};
+        list.push({
+          docId: docSnap.id,
+          scenarioName: d.scenarioName || decodeURIComponent(docSnap.id),
+          updatedAt: d.updatedAt || null
+        });
+      });
+      list.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+      return list;
+    }
+
+    async function deleteCloudScenario(scenarioName) {
+      if (!db) {
+        const res = await initCloud();
+        if (!res.ok) throw new Error(res.error || "Firebase belum terhubung.");
+      }
+      const ref = getScenarioDocRef(scenarioName);
+      if (!ref) return false;
+      await deleteDoc(ref);
+      return true;
+    }
+
     window.__OLIFS_FIREBASE__ = {
       config: EMBEDDED_FIREBASE_CONFIG,
       initCloud,
       saveScenario,
       loadScenario,
+      listCloudScenarios,
+      deleteCloudScenario,
       saveGlobalPin,
       loadGlobalPin,
       subscribeScenario,
@@ -1743,6 +1782,130 @@
           closeModal();
           showToast(`Skenario "${name}" berhasil disimpan.`, "success");
         };
+      }
+
+      async function openCloudScenariosModal() {
+        openModal(
+          `
+          <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold">☁️ Daftar Skenario di Firebase Cloud</h3>
+              <p class="text-[11px] text-slate-500">Pilih dan muat skenario yang pernah disimpan dari device lain.</p>
+            </div>
+            <button type="button" id="closeModalX" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+          </div>
+          <div class="p-5 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+              <span>Skenario aktif: <strong>${escapeHtml(state.activeScenario)}</strong></span>
+              <button type="button" id="saveCurrentToCloudBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">
+                ⬆ Simpan "${escapeHtml(state.activeScenario)}" ke Cloud
+              </button>
+            </div>
+            <div id="cloudScenariosList" class="space-y-2 max-h-72 overflow-y-auto">
+              <p class="text-slate-400 text-center py-6">Memuat daftar skenario dari Cloud...</p>
+            </div>
+          </div>
+          `,
+          "max-w-lg"
+        );
+        document.getElementById("closeModalX").onclick = closeModal;
+
+        const listEl = document.getElementById("cloudScenariosList");
+
+        async function refreshCloudList() {
+          if (!window.__OLIFS_FIREBASE__ || typeof window.__OLIFS_FIREBASE__.listCloudScenarios !== "function") {
+            listEl.innerHTML = `<p class="text-rose-500 text-center py-4">Modul Firebase belum siap.</p>`;
+            return;
+          }
+          try {
+            const items = await window.__OLIFS_FIREBASE__.listCloudScenarios();
+            if (!items.length) {
+              listEl.innerHTML = `<p class="text-slate-400 italic text-center py-6">Belum ada skenario yang tersimpan di Cloud.</p>`;
+              return;
+            }
+            listEl.innerHTML = items
+              .map((item) => {
+                const timeStr = item.updatedAt ? new Date(item.updatedAt).toLocaleString("id-ID") : "-";
+                const isActive = item.scenarioName === state.activeScenario;
+                return `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isActive ? "border-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/30" : "border-slate-200 dark:border-slate-800"}">
+                    <div class="min-w-0">
+                      <div class="font-bold truncate">${escapeHtml(item.scenarioName)} ${isActive ? '<span class="text-[10px] font-semibold text-indigo-600 ml-1">(Aktif)</span>' : ""}</div>
+                      <div class="text-[10px] text-slate-500 font-mono">Update: ${escapeHtml(timeStr)}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" data-cloud-load="${escapeHtml(item.scenarioName)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Muat</button>
+                      <button type="button" data-cloud-del="${escapeHtml(item.scenarioName)}" class="editor-only px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold" title="Hapus dari Cloud">🗑</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("");
+
+            listEl.querySelectorAll("[data-cloud-load]").forEach((btn) => {
+              btn.onclick = async () => {
+                const targetName = btn.dataset.cloudLoad;
+                try {
+                  const remote = await window.__OLIFS_FIREBASE__.loadScenario(targetName);
+                  if (remote && Array.isArray(remote.tasks)) {
+                    const secs = Array.isArray(remote.sections) && remote.sections.length ? remote.sections : cloneDeep(SEED_SECTIONS);
+                    state.scenarios[targetName] = {
+                      sections: secs,
+                      tasks: remote.tasks.map((t) => normalizeTask(t, secs[0].id)),
+                      colorCategories:
+                        Array.isArray(remote.colorCategories) && remote.colorCategories.length
+                          ? remote.colorCategories
+                          : cloneDeep(DEFAULT_COLOR_CATEGORIES),
+                      usdRate: Number(remote.usdRate) > 0 ? Number(remote.usdRate) : DEFAULT_USD_RATE
+                    };
+                    state.activeScenario = targetName;
+                    recalculateSchedule(state.autoCascade);
+                    persistLocalState();
+                    renderAll();
+                    if (window.__OLIFS_FIREBASE__) {
+                      window.__OLIFS_FIREBASE__.subscribeScenario(targetName);
+                    }
+                    closeModal();
+                    showToast(`Skenario "${targetName}" berhasil dimuat dari Cloud.`, "success");
+                  } else {
+                    showToast("Data skenario di Cloud tidak valid.", "error");
+                  }
+                } catch (e) {
+                  showToast("Gagal memuat skenario: " + (e.message || e), "error");
+                }
+              };
+            });
+
+            listEl.querySelectorAll("[data-cloud-del]").forEach((btn) => {
+              btn.onclick = async () => {
+                if (!checkEditable()) return;
+                const targetName = btn.dataset.cloudDel;
+                try {
+                  await window.__OLIFS_FIREBASE__.deleteCloudScenario(targetName);
+                  showToast(`Skenario "${targetName}" dihapus dari Cloud.`, "info");
+                  refreshCloudList();
+                } catch (e) {
+                  showToast("Gagal menghapus dari Cloud: " + (e.message || e), "error");
+                }
+              };
+            });
+          } catch (e) {
+            listEl.innerHTML = `<p class="text-rose-500 text-center py-4">Gagal memuat daftar Cloud: ${escapeHtml(e.message || e)}</p>`;
+          }
+        }
+
+        document.getElementById("saveCurrentToCloudBtn").onclick = async () => {
+          if (!checkEditable()) return;
+          try {
+            await window.__OLIFS_FIREBASE__.saveScenario(state.activeScenario, getActiveScenario());
+            showToast(`Skenario "${state.activeScenario}" berhasil disimpan ke Cloud.`, "success");
+            refreshCloudList();
+          } catch (e) {
+            showToast("Gagal menyimpan ke Cloud: " + (e.message || e), "error");
+          }
+        };
+
+        refreshCloudList();
       }
 
       // =========================================================================
@@ -4171,6 +4334,7 @@
         };
 
         document.getElementById("saveScenarioAsBtn").onclick = openSaveScenarioAsModal;
+        document.getElementById("cloudScenariosBtn").onclick = openCloudScenariosModal;
         document.getElementById("duplicateScenarioBtn").onclick = duplicateActiveScenario;
 
         document.getElementById("deleteScenarioBtn").onclick = () => {
