@@ -670,6 +670,7 @@
           updatedAt: new Date().toISOString(),
           updatedBy: currentUser ? currentUser.uid : "web-client",
           projectId: EMBEDDED_FIREBASE_CONFIG.projectId,
+          pinCode: typeof payloadObject?.pinCode === "string" ? payloadObject.pinCode : undefined,
           payloadJson: JSON.stringify(payloadObject || {})
         },
         { merge: true }
@@ -692,15 +693,40 @@
       if (!ref) return null;
       const snap = await getDoc(ref);
       if (!snap.exists()) return null;
-      const d = snap.data() || {};
-      if (typeof d.payloadJson === "string") {
-        try {
-          return JSON.parse(d.payloadJson);
-        } catch (e) {
-          return null;
-        }
+      const data = snap.data() || {};
+      if (typeof data.payloadJson === "string") {
+        return JSON.parse(data.payloadJson);
       }
-      return d;
+      return data;
+    }
+
+    async function saveGlobalPin(newPin) {
+      if (!db) {
+        const res = await initCloud();
+        if (!res.ok) throw new Error(res.error || "Firebase belum terhubung.");
+      }
+      const ref = doc(db, "artifacts", APP_ID, "public", "data", "olifs_settings", "security");
+      await setDoc(
+        ref,
+        {
+          pinCode: String(newPin),
+          updatedAt: new Date().toISOString()
+        },
+        { merge: true }
+      );
+      return true;
+    }
+
+    async function loadGlobalPin() {
+      if (!db) {
+        const res = await initCloud();
+        if (!res.ok) return null;
+      }
+      const ref = doc(db, "artifacts", APP_ID, "public", "data", "olifs_settings", "security");
+      const snap = await getDoc(ref);
+      if (!snap.exists()) return null;
+      const d = snap.data() || {};
+      return typeof d.pinCode === "string" && d.pinCode.length >= 4 ? d.pinCode : null;
     }
 
     window.__OLIFS_FIREBASE__ = {
@@ -708,6 +734,8 @@
       initCloud,
       saveScenario,
       loadScenario,
+      saveGlobalPin,
+      loadGlobalPin,
       subscribeScenario,
       onStatusChange: (fn) => {
         onStatusCb = fn;
@@ -1589,11 +1617,17 @@
             }
             state.pinCode = newP;
             persistLocalState();
+            scheduleCloudSave();
+            if (window.__OLIFS_FIREBASE__ && typeof window.__OLIFS_FIREBASE__.saveGlobalPin === "function") {
+              window.__OLIFS_FIREBASE__.saveGlobalPin(newP).catch((err) => {
+                console.warn("Gagal menyimpan PIN global ke Cloud:", err);
+              });
+            }
             closeModal();
-            showToast("PIN keamanan berhasil diperbarui.", "success");
+            showToast("PIN keamanan berhasil diperbarui & disinkronkan ke Cloud.", "success");
           } else {
-            const p = document.getElementById("unlockPinInp").value.trim();
-            if (p === state.pinCode) {
+            const inpPin = document.getElementById("unlockPinInp").value.trim();
+            if (inpPin === state.pinCode) {
               state.editorLocked = false;
               closeModal();
               renderAll();
@@ -3983,6 +4017,10 @@
 
         window.__OLIFS_FIREBASE__.subscribeScenario(state.activeScenario, (scName, remoteDoc, isPending) => {
           if (isPending || !remoteDoc || typeof remoteDoc.payloadJson !== "string") return;
+          if (typeof remoteDoc.pinCode === "string" && remoteDoc.pinCode.length >= 4 && remoteDoc.pinCode !== state.pinCode) {
+            state.pinCode = remoteDoc.pinCode;
+            persistLocalState();
+          }
           try {
             const parsed = JSON.parse(remoteDoc.payloadJson);
             if (parsed && Array.isArray(parsed.tasks)) {
@@ -4006,6 +4044,15 @@
             isApplyingRemote = false;
           }
         });
+
+        if (typeof window.__OLIFS_FIREBASE__.loadGlobalPin === "function") {
+          window.__OLIFS_FIREBASE__.loadGlobalPin().then((cloudPin) => {
+            if (cloudPin && cloudPin !== state.pinCode) {
+              state.pinCode = cloudPin;
+              persistLocalState();
+            }
+          }).catch(() => {});
+        }
       };
 
       window.addEventListener("DOMContentLoaded", () => {
