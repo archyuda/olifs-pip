@@ -669,18 +669,18 @@
       const ref = getScenarioDocRef(scenarioName);
       if (!ref) throw new Error("Dokumen cloud tidak valid.");
 
-      await setDoc(
-        ref,
-        {
-          scenarioName: scenarioName || "Skenario 1",
-          updatedAt: new Date().toISOString(),
-          updatedBy: currentUser ? currentUser.uid : "web-client",
-          projectId: EMBEDDED_FIREBASE_CONFIG.projectId,
-          pinCode: typeof payloadObject?.pinCode === "string" ? payloadObject.pinCode : undefined,
-          payloadJson: JSON.stringify(payloadObject || {})
-        },
-        { merge: true }
-      );
+      const docData = {
+        scenarioName: scenarioName || "Skenario 1",
+        updatedAt: new Date().toISOString(),
+        updatedBy: currentUser ? currentUser.uid : "web-client",
+        projectId: EMBEDDED_FIREBASE_CONFIG.projectId,
+        payloadJson: JSON.stringify(payloadObject || {})
+      };
+      if (typeof payloadObject?.pinCode === "string" && payloadObject.pinCode.length >= 4) {
+        docData.pinCode = payloadObject.pinCode;
+      }
+
+      await setDoc(ref, docData, { merge: true });
 
       emitStatus(
         "connected",
