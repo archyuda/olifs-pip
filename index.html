@@ -565,17 +565,23 @@
         onRemoteUpdateCb = callback;
       }
       const target = scenarioName || currentScenarioSubscribed || "Skenario 1";
+
+      // Avoid tearing down and re-subscribing to the exact same active target (prevents Firestore SDK v11 b815/ca9 watch-stream race)
+      if (db && unsubscribeDoc && currentScenarioSubscribed === target) {
+        return;
+      }
       currentScenarioSubscribed = target;
 
       if (!db) return;
 
       if (typeof unsubscribeDoc === "function") {
+        const oldUnsub = unsubscribeDoc;
+        unsubscribeDoc = null;
         try {
-          unsubscribeDoc();
+          oldUnsub();
         } catch (e) {
           console.warn(e);
         }
-        unsubscribeDoc = null;
       }
 
       const ref = getScenarioDocRef(target);
@@ -614,13 +620,12 @@
     async function initCloud() {
       emitStatus("connecting", "Menghubungkan Cloud...", `Project: ${EMBEDDED_FIREBASE_CONFIG.projectId}`);
       try {
-        for (const existing of getApps()) {
-          if (existing.name === "olifs-cloud-instance") {
-            await deleteApp(existing);
-          }
+        const existingApp = getApps().find((a) => a.name === "olifs-cloud-instance");
+        if (existingApp) {
+          app = existingApp;
+        } else {
+          app = initializeApp(EMBEDDED_FIREBASE_CONFIG, "olifs-cloud-instance");
         }
-
-        app = initializeApp(EMBEDDED_FIREBASE_CONFIG, "olifs-cloud-instance");
         auth = getAuth(app);
         db = getFirestore(app);
 
@@ -1099,6 +1104,14 @@
                 type: d.type === "SS" ? "SS" : "FS",
                 lag: Number(d.lag) || 0
               }))
+            : [],
+          segments: Array.isArray(t.segments)
+            ? t.segments
+                .filter((seg) => seg && seg.start)
+                .map((seg) => ({
+                  start: formatISO(snapWorkDay(parseDate(seg.start))),
+                  days: Math.max(1, Math.round(Number(seg.days) || 1))
+                }))
             : [],
           hidden: Boolean(t.hidden),
           collapsed: Boolean(t.collapsed),
@@ -1734,6 +1747,7 @@
         const defaultDailyIdr = existing ? Number(existing.manualDailyIdr) || 0 : 0;
         const initManualMonthly = existing && existing.manualMonthly ? cloneDeep(existing.manualMonthly) : {};
         const initManualYearly = existing && existing.manualYearly ? cloneDeep(existing.manualYearly) : {};
+        const initSegments = existing && Array.isArray(existing.segments) ? cloneDeep(existing.segments) : [];
 
         const otherTasks = sc.tasks.filter((t) => !existing || t.id !== existing.id);
         const existingDepsMap = new Map((existing ? existing.deps : []).map((d) => [d.id, d]));
@@ -1889,6 +1903,30 @@
               <div class="border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 max-h-36 overflow-y-auto">
                 ${depsHtml}
               </div>
+            </div>
+
+            <!-- Recurrent / Multi-Segment Schedule -->
+            <div class="p-3.5 rounded-xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/40 dark:bg-indigo-950/20 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold text-indigo-800 dark:text-indigo-300">Jadwal Berselang / Recurrent (Opsional)</span>
+                  <p class="text-[10px] text-slate-500">Isi segmen jika bar Gantt tidak menerus. Kosongkan untuk jadwal menerus biasa.</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="tmAddSegBtn" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold">+ Tambah Segmen</button>
+                  <button type="button" id="tmClearSegBtn" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-[10px] font-semibold">Reset</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[10px] bg-white/70 dark:bg-slate-900/50 p-2 rounded-lg border border-indigo-100 dark:border-indigo-900/40">
+                <span class="font-semibold text-slate-600 dark:text-slate-300">Auto-Generate:</span>
+                <span>Ulang</span>
+                <input id="tmRecCount" type="number" min="2" max="24" value="3" class="w-11 px-1 py-0.5 border rounded font-mono text-center" />
+                <span>x, jeda</span>
+                <input id="tmRecGap" type="number" min="1" max="500" value="20" class="w-12 px-1 py-0.5 border rounded font-mono text-center" />
+                <span>HK</span>
+                <button type="button" id="tmGenRecBtn" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-semibold ml-auto">Generate</button>
+              </div>
+              <div id="tmSegmentsList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
             </div>
 
             <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
@@ -2069,6 +2107,75 @@
           updateEndPreviewAndGrids();
         };
 
+        // Recurrent / Multi-Segment editor bindings
+        function renderSegmentsEditor() {
+          const listEl = document.getElementById("tmSegmentsList");
+          if (!listEl) return;
+          if (initSegments.length === 0) {
+            listEl.innerHTML = `<p class="text-[11px] text-slate-400 italic text-center py-1">Menggunakan jadwal menerus tunggal (Mulai – Selesai di atas).</p>`;
+            return;
+          }
+          listEl.innerHTML = initSegments
+            .map(
+              (seg, idx) => `
+              <div class="flex items-center gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                <span class="text-[10px] font-mono font-bold text-indigo-600 w-10 shrink-0">S${idx + 1}</span>
+                <input type="date" data-seg-idx="${idx}" data-seg-field="start" value="${escapeHtml(seg.start)}" class="flex-1 px-1.5 py-0.5 border rounded font-mono text-[11px]" />
+                <input type="number" min="1" data-seg-idx="${idx}" data-seg-field="days" value="${seg.days}" class="w-16 px-1.5 py-0.5 border rounded font-mono text-[11px] text-center" title="Durasi HK" />
+                <span class="text-[10px] text-slate-500">HK</span>
+                <button type="button" data-del-seg="${idx}" class="px-1.5 py-0.5 rounded hover:bg-rose-100 text-rose-600 text-[11px]" title="Hapus segmen">×</button>
+              </div>
+            `
+            )
+            .join("");
+
+          listEl.querySelectorAll("[data-seg-idx]").forEach((el) => {
+            el.onchange = () => {
+              const i = parseInt(el.dataset.segIdx, 10);
+              if (el.dataset.segField === "start" && el.value) {
+                initSegments[i].start = formatISO(snapWorkDay(parseDate(el.value)));
+              } else if (el.dataset.segField === "days") {
+                initSegments[i].days = Math.max(1, parseInt(el.value, 10) || 1);
+              }
+              renderSegmentsEditor();
+            };
+          });
+          listEl.querySelectorAll("[data-del-seg]").forEach((btn) => {
+            btn.onclick = () => {
+              initSegments.splice(parseInt(btn.dataset.delSeg, 10), 1);
+              renderSegmentsEditor();
+            };
+          });
+        }
+
+        renderSegmentsEditor();
+        document.getElementById("tmAddSegBtn").onclick = () => {
+          const baseStart =
+            initSegments.length > 0
+              ? formatISO(shiftWorkDays(calcEndDate(initSegments[initSegments.length - 1].start, initSegments[initSegments.length - 1].days), 10))
+              : formatISO(snapWorkDay(parseDate(inpStart.value)));
+          const baseDays = Math.max(1, parseInt(inpDays.value, 10) || 10);
+          initSegments.push({ start: baseStart, days: baseDays });
+          renderSegmentsEditor();
+        };
+        document.getElementById("tmClearSegBtn").onclick = () => {
+          initSegments.length = 0;
+          renderSegmentsEditor();
+        };
+        document.getElementById("tmGenRecBtn").onclick = () => {
+          const count = Math.min(24, Math.max(2, parseInt(document.getElementById("tmRecCount").value, 10) || 2));
+          const gapHk = Math.max(1, parseInt(document.getElementById("tmRecGap").value, 10) || 10);
+          const segDays = Math.max(1, parseInt(inpDays.value, 10) || 10);
+          initSegments.length = 0;
+          let curStart = snapWorkDay(parseDate(inpStart.value));
+          for (let i = 0; i < count; i++) {
+            initSegments.push({ start: formatISO(curStart), days: segDays });
+            const curEnd = calcEndDate(formatISO(curStart), segDays);
+            curStart = shiftWorkDays(curEnd, gapHk + 1);
+          }
+          renderSegmentsEditor();
+        };
+
         document.getElementById("taskForm").onsubmit = (e) => {
           e.preventDefault();
           const newId = document.getElementById("tmId").value.trim();
@@ -2128,6 +2235,7 @@
             existing.manualMonthly = cloneDeep(initManualMonthly);
             existing.manualYearly = cloneDeep(initManualYearly);
             existing.deps = collectedDeps;
+            existing.segments = cloneDeep(initSegments);
 
             if (oldId !== newId) {
               sc.tasks.forEach((t) => {
@@ -2157,6 +2265,7 @@
                 manualMonthly: cloneDeep(initManualMonthly),
                 manualYearly: cloneDeep(initManualYearly),
                 deps: collectedDeps,
+                segments: cloneDeep(initSegments),
                 hidden: false
               },
               sectionVal
@@ -3576,6 +3685,41 @@
                     <span class="truncate text-[10px]">${escapeHtml(barInnerText)}</span>
                     <span style="left:calc(100% + 8px)" class="absolute text-[11px] font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap pointer-events-none">${escapeHtml(rightLabel)}</span>
                   </div>
+                </div>
+              `);
+            } else if (Array.isArray(t.segments) && t.segments.length > 0) {
+              const sortedSegs = [...t.segments].sort((a, b) => (a.start < b.start ? -1 : 1));
+              const segRects = sortedSegs.map((seg) => {
+                const sd = parseDate(seg.start);
+                const ed = calcEndDate(seg.start, seg.days);
+                const sx = Math.max(0, xForDate(sd));
+                const sw = Math.max(10, (diffDays(sd, ed) + 1) * bounds.pxPerDay);
+                return { sx, sw, days: seg.days, start: seg.start, end: formatISO(ed) };
+              });
+              const firstLeft = segRects[0].sx;
+              const lastRight = segRects[segRects.length - 1].sx + segRects[segRects.length - 1].sw;
+              barGeometryMap.set(t.id, {
+                left: firstLeft,
+                right: lastRight,
+                centerY: topY + ROW_HEIGHT / 2
+              });
+              const connectorLine = `<div style="left:${firstLeft}px;width:${Math.max(0, lastRight - firstLeft)}px;top:19px;border-top:2px dashed ${escapeHtml(cat.color)}" class="absolute opacity-60 pointer-events-none"></div>`;
+              const segBarsHtml = segRects
+                .map((sr, si) => {
+                  const isLast = si === segRects.length - 1;
+                  const segTxt = sr.sw > 38 ? `${sr.days} HK` : "";
+                  return `
+                    <div data-bar-task-id="${escapeHtml(t.id)}" style="left:${sr.sx}px;width:${sr.sw}px;background-color:${escapeHtml(cat.color)}" class="gantt-bar readonly" title="${escapeHtml(rightLabel)} — Segmen ${si + 1}: ${formatShortID(sr.start)} – ${formatShortID(sr.end)} (${sr.days} HK)">
+                      <span class="truncate text-[10px]">${escapeHtml(segTxt)}</span>
+                      ${isLast ? `<span style="left:calc(100% + 8px)" class="absolute text-[11px] font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap pointer-events-none">${escapeHtml(rightLabel)}</span>` : ""}
+                    </div>
+                  `;
+                })
+                .join("");
+              barParts.push(`
+                <div style="height:${ROW_HEIGHT}px" class="border-b border-slate-100 dark:border-slate-800/70 relative">
+                  ${connectorLine}
+                  ${segBarsHtml}
                 </div>
               `);
             } else {
